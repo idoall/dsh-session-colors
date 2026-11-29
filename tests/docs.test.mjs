@@ -226,6 +226,26 @@ test('both READMEs state the DSH versions this build is verified against', () =>
   }
 });
 
+test('the declared React peer admits the runtime every verified shell ships', () => {
+  // DSH 0.2.3-alpha.3 moved the Web and Desktop clients to React 19.3 (upgrade
+  // guide v0.2.3-alpha.2/react-19-client-runtime); every verified release
+  // before it put React 18.3 in the same module table. One build serves the
+  // whole verified list, so the declared peer must admit both: a range naming
+  // only React 18 reports an unmet peer on alpha.3, and one naming only React
+  // 19 does the same on every older shell.
+  const pkg = JSON.parse(read('package.json'));
+  for (const [runtime, why] of [
+    ['19.3.1', 'the React 19.3 runtime of DSH 0.2.3-alpha.3'],
+    ['18.3.1', 'the React 18.3 runtime of the shells before alpha.3'],
+    ['18.2.0', 'the oldest verified shell (DSH 0.1.7)'],
+  ]) {
+    assert.ok(satisfies(runtime, pkg.peerDependencies.react), `react peer ${pkg.peerDependencies.react} must admit ${why} (${runtime})`);
+  }
+  assert.equal(satisfies('17.0.2', pkg.peerDependencies.react), false, 'the React 17 line is not supported');
+  // The development runtime follows the newest shell this build targets.
+  assert.ok(satisfies('19.3.1', pkg.devDependencies.react), `dev react ${pkg.devDependencies.react} must be the alpha.3 runtime`);
+});
+
 test('every standalone demo has one inline script that parses without dependencies', () => {
   assert.ok(demos.length > 0, 'the repository ships standalone demos');
   for (const name of demos) {

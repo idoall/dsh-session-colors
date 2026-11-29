@@ -23,7 +23,7 @@
   <a href="#development">Development</a>
 </p>
 
-> **✅ Supports DSH `0.2.3-alpha.2` — the newest alpha (npm `alpha`).** Compatibility checked against the installed runtime, as well as the previously verified `0.2.2-rc.5`, `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1` and `0.1.7-alpha.2`; see [Compatibility](#compatibility).
+> **✅ Supports DSH `0.2.3-alpha.3` — the newest alpha (npm `alpha`).** Compatibility checked against the installed runtime, as well as the previously verified `0.2.3-alpha.2`, `0.2.2-rc.5`, `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1` and `0.1.7-alpha.2`; see [Compatibility](#compatibility).
 
 > DSH Session Colors is a DeepSeek Harness community plugin. It does not modify
 > DSH core and does not rewrite any Session or Workspace data: a mark is only
@@ -71,9 +71,9 @@ Requirements:
 
 - DeepSeek Harness with a Web profile
 - Node.js 20 or newer up to DSH `0.2.2`; DSH `0.2.3-alpha.1` and later require Node.js `24.22.3+` (24.x line) or `26.13.1+`
-- **Verified DSH version: `0.2.3-alpha.2`** (the newest alpha),
-  `0.2.2-rc.5`, `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`,
-  `0.1.7-rc.2`, `0.1.7-rc.1` and `0.1.7-alpha.2` — plugin `0.1.20`
+- **Verified DSH version: `0.2.3-alpha.3`** (the newest alpha),
+  `0.2.3-alpha.2`, `0.2.2-rc.5`, `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`,
+  `0.1.7-rc.2`, `0.1.7-rc.1` and `0.1.7-alpha.2` — plugin `0.1.21`
   (see [Compatibility](#compatibility))
 
 ```sh
@@ -122,14 +122,15 @@ stored as HSVA, so alpha round-trips exactly.
 
 ## Compatibility
 
-Current release: plugin **`0.1.20`** is compatibility-checked against DeepSeek Harness
-**`0.2.3-alpha.2`** — the newest alpha (npm `alpha`) — and retains
-previous verification for **`0.2.2-rc.5`**, **`0.2.2-rc.4`**, **`0.2.2-rc.3`**, **`0.2.2-rc.1`**, **`0.2.2-alpha.3`**, **`0.2.2-alpha.2`**, **`0.2.1-rc.4`**, **`0.2.1-rc.3`**, **`0.2.1-rc.2`**, **`0.2.1-alpha.5`**, **`0.2.1-alpha.4`**, **`0.2.1-alpha.3`**, **`0.2.0-rc.2`**,
+Current release: plugin **`0.1.21`** is compatibility-checked against DeepSeek Harness
+**`0.2.3-alpha.3`** — the newest alpha (npm `alpha`) — and retains
+previous verification for **`0.2.3-alpha.2`**, **`0.2.2-rc.5`**, **`0.2.2-rc.4`**, **`0.2.2-rc.3`**, **`0.2.2-rc.1`**, **`0.2.2-alpha.3`**, **`0.2.2-alpha.2`**, **`0.2.1-rc.4`**, **`0.2.1-rc.3`**, **`0.2.1-rc.2`**, **`0.2.1-alpha.5`**, **`0.2.1-alpha.4`**, **`0.2.1-alpha.3`**, **`0.2.0-rc.2`**,
 **`0.2.0-rc.1`**, **`0.1.7-rc.2`**, **`0.1.7-rc.1`** and **`0.1.7-alpha.2`**.
 
 | Plugin version | Verified DeepSeek Harness | npm status | What it is |
 | --- | --- | --- | --- |
-| **`0.1.20`** | **`0.2.3-alpha.2`** (alpha), `0.2.2-rc.5` (RC), `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2` | `latest` | Fixes Host-route authentication for DSH `0.2.3`, where `connection.requestRejection` was replaced by the route declaration's `auth` field, and records `0.2.3-alpha.2` compatibility. No storage-format change; no migration from `0.1.19`. |
+| **`0.1.21`** | **`0.2.3-alpha.3`** (alpha), `0.2.3-alpha.2`, `0.2.2-rc.5`, `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2` | `latest` | Records DSH `0.2.3-alpha.3` compatibility and widens the declared React peer to admit the React 19.3 runtime that release gives client plugins while still admitting older shells' React 18. No executable, storage-format or route change; no migration from `0.1.20`. |
+| **`0.1.20`** | **`0.2.3-alpha.2`** (alpha), `0.2.2-rc.5` (RC), `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2` | `published` | Fixes Host-route authentication for DSH `0.2.3`, where `connection.requestRejection` was replaced by the route declaration's `auth` field, and records `0.2.3-alpha.2` compatibility. No storage-format change; no migration from `0.1.19`. |
 | **`0.1.19`** | **`0.2.2-rc.5`** (RC), `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2` | `published` | Records DSH `0.2.2-rc.5` compatibility. Executable code and load range unchanged; no migration from `0.1.18`. |
 | `0.1.18` | `0.2.2-rc.4` (RC), `0.2.2-rc.3`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2` | `published` | Records DSH `0.2.2-rc.4` compatibility. Executable code and load range unchanged; no migration from `0.1.17`. |
 | `0.1.17` | `0.2.2-rc.3` (RC), `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.0-rc.2`, `0.2.0-rc.1`, `0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2` | published | Declares the picker panel's own macOS Desktop window region (`data-window-drag-exclude`), which DSH `0.2.2-rc.1` made necessary for a custom overlay inside a drag row. Host, storage format and load range unchanged; no migration from `0.1.16`. |
@@ -151,20 +152,20 @@ previous verification for **`0.2.2-rc.5`**, **`0.2.2-rc.4`**, **`0.2.2-rc.3`**, 
 | `0.1.1` | `0.1.6-alpha.2` | published | Documentation only: the packaged README no longer says "not published", and the market screenshots are declared. |
 | `0.1.0` | `0.1.6-alpha.2` | published | First release: Session colour marks, Host-side storage, visible inside a phone's sidebar drawer |
 
-**`0.1.20` supports DSH `0.2.3-alpha.2`, the newest alpha (npm `alpha`), and fixes a real break there.** DSH `0.2.3` moved route authentication into the route declaration: `webServer.register` now takes `auth` (`anonymous` | `required` | `deny`, defaulting to `required`), the platform applies the Host/Origin fence and the registered authentication before the handler runs, and it hands the admitted Peer to the handler as the third argument. The `connection.requestRejection(request)` method that earlier releases exposed **was removed**. The previous Host half called it unconditionally, so on `0.2.3` the call threw, the "a fence that cannot answer must not become an open door" catch answered `403`, and every *authenticated* request — the only ones that reach the handler — was refused: the sidebar chips stopped appearing and the picker could not load or save a colour, while the plugin still looked installed and healthy. Unauthenticated probes still returned `401` from the platform, which is why the route looked alive. The fix declares `auth: 'required'` on both routes, keeps calling the per-request fence only on a release that still has it, and otherwise refuses any request that arrives without a Peer. Both shapes are covered by tests, so the same build serves `0.1.7-alpha.2` through `0.2.3-alpha.2`.
+**`0.1.21` supports DSH `0.2.3-alpha.3`, the newest alpha (npm `alpha`), and adapts to its React 19 client runtime.** DSH `0.2.3-alpha.3` moved the Web and Desktop clients from React 18.3 to React 19.3: a client plugin now receives React 19 from the shared module table and compiles against its types. This plugin's browser half is hand-authored and uses only what React 19 keeps — `createElement`, hooks, and `react-dom`'s `createPortal` — with no bundled React copy and none of the removed APIs (`ReactDOM.render`, `findDOMNode`, `unmountComponentAtNode`, `react-dom/test-utils`, string refs, `defaultProps`, `propTypes`). No executable code changed. What did change is the declaration: `peerDependencies.react` was `^18.2.0`, which an alpha.3 shell cannot satisfy, so it is now `>=18.2.0 <20.0.0` — one range that admits the React 18.3 of every older verified shell and the React 19.3 of alpha.3 — and `devDependencies.react` follows the newest runtime as `^19.3.1`.
 
 Also from this DSH line: **Node.js `24.22.3+` (24.x) or `26.13.1+` is required** from `0.2.3-alpha.1`, because that is the first release whose bundled `undici` carries the November 2026 security fixes. Older DSH releases still run on Node 20, so the package's own `engines.node` stays `>=20` and the requirement above is documented rather than enforced here.
 
-Everything on the browser side is unchanged: the `conversation.session.header.utilities` and `shell.overlay` slots are still declared, Session rows still carry `data-row-key="session:<id>"`, `role="treeitem"` and `aria-selected` in `dsh-client-ui-workspace`, the list still scrolls inside a `.listArea` ancestor, the hand-authored `__ModuleLoader__.load({id, factory})` bundle contract and the locale `register`/`bind` API are untouched, `react-dom` is still a shell static module, and the macOS window-drag CSS still carries `[data-window-drag-exclude]`, so the `0.1.17` panel declaration keeps working. Host-side, `webServer.register` keeps returning a disposer and the exact-route shape is the same apart from the new `auth` field.
+The rest of alpha.3's client surface moved without touching this plugin's registrations: list, factory and hoc slots now wrap their output in `[data-slot-item]`-style roots (the plugin finds rows by `data-row-key` and ARIA role and positions its panel from the button's own box, never from sibling structure); every Slot component receives a required `useTheme` and the responsive standard props (this plugin never hand-builds complete props); the Session panel indicator is now drawn by its owning plugin (this plugin never used `conversation.session.panel.indicator`); and `ui-slots`, `ui-primitives` and `ui-dockkit` became `immediately` dynamic plugin packages this plugin never imports. The two slots it does use, the Session-row markup (`data-row-key="session:<id>"`, `role="treeitem"`, `aria-selected`), the drawer attributes, the `.listArea` scroll container, the `__ModuleLoader__.load({id, factory})` contract, the locale `register`/`bind` API and the macOS `[data-window-drag-exclude]` rule are unchanged, and `react-dom` is still a shell static module. Host-side, `dsh-host-webserver` is byte-identical apart from its version: `webServer.register` keeps `auth` and returns a disposer in the same exact-route shape, and `connection.requestRejection` is still absent, which `0.1.20` already handles both ways.
 
-All 43 unit tests pass, including three new ones for the two authentication shapes: platform-fenced (200 with a Peer, 401 without one) and connection-fenced (403 when the fence refuses or throws, 200 when it admits). This release **does not claim real GUI, mobile or cross-device visual acceptance**, and the fix was not exercised against a live `0.2.3` profile because that needs an install and a restart. No temporary server was started, no other plugin was touched, and the local profile was not modified.
+All 45 unit tests pass, including two new ones: a guard that the browser half stays inside the React API React 19 keeps, and a check that the declared React peer admits 18.x and 19.3 while rejecting React 17. This release **does not claim real GUI, mobile or cross-device visual acceptance**, and the build was not exercised on a live `0.2.3-alpha.3` profile because that needs an install and a restart. No temporary server was started, no other plugin was touched, and the local profile was not modified.
 
-Registry check on 2026-11-23: DSH `alpha` is `0.2.3-alpha.2`, while `latest` and `next` remain `0.2.2-rc.5`.
+Registry check on 2026-11-29: DSH `alpha` is `0.2.3-alpha.3`, while `latest` and `next` remain `0.2.2-rc.5`.
 
 `0.1.9` moved that range to top-level `engines.dsh`, the field DSH `0.2.1-alpha.4`
 made authoritative — it decides alone when present, and the marketplace reads the
 same field. That relocation still stands and is unchanged here.
-**Upgrading from `0.1.19` needs no migration.** On an older DSH — including
+**Upgrading from `0.1.20` needs no migration.** On an older DSH — including
 `0.1.6-alpha.2` — keep plugin **`0.1.2`**. Newer DSH releases are not
 auto-declared compatible.
 
@@ -174,13 +175,13 @@ auto-declared compatible.
   sections word-for-word with it and inside the range both `peerDependencies` and
   `engines.dsh` declare. A DSH version that is not listed is **never claimed as
   compatible**.
-- `peerDependencies` declare `>=0.1.7-alpha.2 <0.2.0-0 || 0.2.0-rc.1 || 0.2.0-rc.2 || >=0.2.0 <0.3.0 || >=0.2.1-alpha.3 <0.3.0 || >=0.2.2-alpha.2 <0.3.0 || >=0.2.3-alpha.2 <0.3.0`
+- `peerDependencies` declare `>=0.1.7-alpha.2 <0.2.0-0 || 0.2.0-rc.1 || 0.2.0-rc.2 || >=0.2.0 <0.3.0 || >=0.2.1-alpha.3 <0.3.0 || >=0.2.2-alpha.2 <0.3.0 || >=0.2.3-alpha.2 <0.3.0 || >=0.2.3-alpha.3 <0.3.0`
   for `dsh-client-ui-layout` and `dsh-client-ui-conversation`, and top-level
   `engines.dsh` declares the same range as the Host requirement: that is the
   range allowed to **load**, which is not the same as verified. DSH evaluates it
   with `semver.satisfies(runtime, range, { includePrerelease: true })`, so
   prereleases *do* participate: the `0.2.2` alternative alone already admits any
-  later `0.2.2` or `0.2.3` prerelease, not just the ones named here. The seven
+  later `0.2.2` or `0.2.3` prerelease, not just the ones named here. The eight
   alternatives still buy precision: `0.2.0-rc.1` and `0.2.0-rc.2` are pinned
   exactly, because a comparator written for the stable `0.2.0` line would also
   admit an unassessed `0.2.0-rc.3`, while the stable `0.2.0` comparator admits the
@@ -196,7 +197,7 @@ auto-declared compatible.
   range is not satisfied, so a correct range is load-bearing rather than
   cosmetic. Since `0.2.1-alpha.4`, the boot precheck gives top-level
   `engines.dsh` priority over peer ranges (which is why `0.1.9` moved the range
-  there). The declared DSH range accepts `0.2.3-alpha.2`, which is why this release adds the `0.2.3` comparator.
+  there). The declared DSH range accepts `0.2.3-alpha.3`, which is why this release adds the `0.2.3-alpha.3` comparator.
 - DSH 0.1.7-rc.2 added a real Session-row seat,
   `sidebar.session.row.leading` — a 16px cell before the title. The chip
   deliberately **stays on its own click-through layer**: that seat shares its cell
@@ -261,7 +262,7 @@ document.querySelector('.dsh-sc-layer').dataset
 // { dshScBuild, dshScStatus, dshScWritable, dshScMarks, dshScError }
 ```
 
-If `dshScBuild` is not `host-routes+animated-rows`, the device is running a
+If `dshScBuild` is not `host-routes+animated-rows+drag-exclude`, the device is running a
 **cached client**: refresh the page (the browser half reloads on a refresh, no DSH
 restart needed). If `dshScStatus` is not `ready`, the store cannot be read — see
 the next item.
