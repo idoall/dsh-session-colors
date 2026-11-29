@@ -122,6 +122,32 @@ test('the browser half registers as the package id and needs only shell modules'
   assert.deepEqual(required, ['react', 'react-dom'])
 })
 
+test('the browser half stays inside the React API React 19 keeps', () => {
+  // DSH 0.2.3-alpha.3 runs client plugins on React 19.3 (upgrade guide
+  // v0.2.3-alpha.2/react-19-client-runtime). A removed API or a bundled React
+  // copy would fail at runtime, after the shell has already loaded the page,
+  // so the source is checked here: every element is built with
+  // `createElement`, every state read uses a hook React 19 still ships, and
+  // `react` / `react-dom` come from the shell's module table.
+  const gone = [
+    ['ReactDOM.render', /ReactDOM\.render\s*\(/],
+    ['ReactDOM.findDOMNode', /findDOMNode\s*\(/],
+    ['ReactDOM.unmountComponentAtNode', /unmountComponentAtNode\s*\(/],
+    ['react-dom/test-utils', /react-dom\/test-utils/],
+    ['a legacy string ref', /\bref:\s*['"`]/],
+    ['function-component defaultProps', /\.defaultProps\s*=/],
+    ['function-component propTypes', /\.propTypes\s*=/],
+  ]
+  for (const [name, pattern] of gone) {
+    assert.doesNotMatch(source, pattern, `${name} is removed from React 19`)
+  }
+  // Elements made by a bundled React 18 copy do not render under React 19, so
+  // the browser half must never carry its own copy.
+  assert.doesNotMatch(source, /react\.development\.js|react\.production\.min\.js/, 'no bundled React copy')
+  // React 19 keeps `createPortal` on `react-dom`, which the chip layer portals with.
+  assert.match(source, /require\('react-dom'\)\.createPortal/)
+})
+
 test('the browser half applies against every surface it targets', () => {
   const { exports } = loadClient()
   const { ctx, registrations } = fakeContext('/Users/one')
