@@ -246,6 +246,32 @@ test('the declared React peer admits the runtime every verified shell ships', ()
   assert.ok(satisfies('19.3.1', pkg.devDependencies.react), `dev react ${pkg.devDependencies.react} must be the alpha.3 runtime`);
 });
 
+test('DSH 0.2.3-alpha.4 is declared verified and admitted by the load range', () => {
+  // 0.1.22 is the compatibility re-verification for DSH 0.2.3-alpha.4, whose
+  // clients take React and React DOM from the new
+  // `@deepseek-ai/dsh-client-ui-react` provider row instead of the shell's
+  // static module table (upgrade guide v0.2.3-alpha.3). The verified list, both
+  // READMEs and the release notes are the only places a user can read that
+  // claim, so the claim itself is pinned here: the newest assessed DSH release
+  // must be declared, and every range that gates loading must admit it.
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(
+    pkg.dsh.compatibility.dshReleases['0.2.3-alpha.4'],
+    'compatible',
+    'the DSH release this build was checked against must be declared verified',
+  );
+  for (const range of [
+    pkg.engines.dsh,
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
+  ]) {
+    assert.ok(satisfies('0.2.3-alpha.4', range), `range ${range} must admit verified 0.2.3-alpha.4`);
+  }
+  // alpha.4 provides React 19.3.1 from its own module row, so the runtime the
+  // browser half compiles against must stay admitted by the declared peer.
+  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
+});
+
 test('every standalone demo has one inline script that parses without dependencies', () => {
   assert.ok(demos.length > 0, 'the repository ships standalone demos');
   for (const name of demos) {
