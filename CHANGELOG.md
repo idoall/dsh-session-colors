@@ -8,6 +8,87 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.22] - 2026-12-06
+
+### Changed
+
+- Record DSH `0.2.3-alpha.4` compatibility, retaining the 19 previously
+  verified releases; synchronise both READMEs and bilingual Release notes to
+  `0.1.22`.
+- Add `>=0.2.3-alpha.4 <0.3.0` to `engines.dsh` and both DSH peer ranges, so
+  the declared load range changes while executable code does not.
+- Update DSH channels on 2026-12-06: `alpha` is `0.2.3-alpha.4`, while `latest`
+  and `next` remain `0.2.2-rc.5`.
+
+### Verification and limits
+
+- DSH `0.2.3-alpha.4` moves React, React DOM, `react-dom/client`,
+  `react/jsx-runtime` and `@tanstack/react-virtual` out of the shell's static
+  module table into a provider row (`@deepseek-ai/dsh-client-ui-react`, an
+  `immediately` row using `provides`). The runtime stays React 19.3.1 and a
+  bundle's `require('react')` / `require('react-dom')` resolves the same
+  modules, so the browser half needs no change.
+- alpha.4's other client changes miss this plugin's registrations: `AppFrame`
+  gates the sidebar column on `sidebarOccupied` and keeps an open drawer at
+  `transform: none` (the chip layer portals to `document.body`, positions from
+  row rects and mirrors the outermost ancestor z-index); the `Rows` /
+  `SidebarRoot` edits are handler refactors; `ui-slots` is source-identical;
+  both slots gained only a doc comment; Session rows still carry
+  `data-row-key="session:<id>"` and the drawer attributes are unchanged.
+- `dsh-host-webserver` is byte-identical apart from its version; `auth` and the
+  `(req, res, peer)` handler shape are unchanged. On the running alpha.4 Host,
+  the marks route answers `401` while a sibling path under the same prefix
+  answers `404`.
+- All 46 unit tests pass, including a new one that pins `0.2.3-alpha.4` as
+  verified and checks that `engines.dsh`, both DSH peers and the React peer
+  admit it.
+- No real GUI, mobile or cross-device visual acceptance is claimed; the live
+  check was an unauthenticated route probe. No marks were written, no temporary
+  server was started, DSH was not restarted, and no other plugin or profile was
+  touched.
+
+## [0.1.21] - 2026-11-29
+
+### Changed
+
+- Record DSH `0.2.3-alpha.3` compatibility, retaining the 18 previously verified
+  releases; synchronise both READMEs and bilingual Release notes to `0.1.21`.
+- Widen `peerDependencies.react` from `^18.2.0` to `>=18.2.0 <20.0.0`, because
+  DSH `0.2.3-alpha.3` runs the client on React 19.3 and an 18-only peer is unmet
+  there. `devDependencies.react` follows the newest runtime as `^19.3.1`.
+  Executable code, storage format and route paths are unchanged; no migration
+  from `0.1.20` is needed.
+- Add `>=0.2.3-alpha.3 <0.3.0` to `engines.dsh` and both DSH peer ranges, so the
+  declared load range changes while nothing else does.
+- Update DSH channels on 2026-11-29: `alpha` is `0.2.3-alpha.3`, while `latest`
+  and `next` remain `0.2.2-rc.5`.
+
+### Verification and limits
+
+- alpha.3's client change is React 19.3. The browser half only uses
+  `createElement`, hooks React 19 keeps, and `react-dom`'s `createPortal`; it
+  bundles no React copy and uses none of the removed APIs (`ReactDOM.render`,
+  `findDOMNode`, `unmountComponentAtNode`, `react-dom/test-utils`, string refs,
+  `defaultProps`, `propTypes`). A new static test keeps it that way.
+- The rest of alpha.3's client surface moves do not touch this plugin's
+  registrations: `[data-slot-item]` roots now wrap list, factory and hoc output
+  (rows are still found by `data-row-key` and ARIA role), `useTheme` and the
+  responsive hooks are standard props the plugin forwards rather than builds,
+  the Session panel indicator is drawn by its owning plugin (that slot is
+  unused here), and `ui-slots` / `ui-primitives` / `ui-dockkit` became dynamic
+  `immediately` packages this plugin never imports.
+- Both slots, the Session-row markup, the drawer attributes, the `.listArea`
+  scroll container, the module-loader contract, the locale API and the macOS
+  `[data-window-drag-exclude]` rule are unchanged in alpha.3;
+  `dsh-host-webserver` is byte-identical apart from its version, `auth` is
+  retained, and `connection.requestRejection` is still absent.
+- All 45 unit tests pass, including two new ones: the React 19 API guard and the
+  React peer check that admits 18.x and 19.3 and rejects 17.
+- No real GUI, mobile or cross-device visual acceptance is claimed, and the build
+  was not exercised on a live `0.2.3-alpha.3` profile (that needs an install and
+  a restart). No real marks were written, no temporary server was started, DSH
+  was not restarted, and no other plugin or profile was touched.
+
 ## [0.1.20] - 2026-11-23
 
 ### Fixed

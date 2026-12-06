@@ -1,7 +1,7 @@
 # 测试入口
 
 ```sh
-npm test        # 等价于 node --test tests/*.test.mjs，39 项
+npm test        # 等价于 node --test tests/*.test.mjs，46 项
 ```
 
 仓库只有这一套测试，覆盖当前插件；不保留已废弃的置顶会话方案。
@@ -10,8 +10,8 @@ npm test        # 等价于 node --test tests/*.test.mjs，39 项
 
 | 文件 | 覆盖 |
 | --- | --- |
-| [plugin-client.test.mjs](plugin-client.test.mjs) | 30 项。Host/Client bundle、两个槽位、缺槽位降级、模拟 Host 路由与跨设备收敛、失败状态、行身份读取、颜色换算、几何与层叠、portal、动画跟随，以及 alpha.3 原生抽屉属性变化在无 transition 事件时触发重新测量。 |
-| [docs.test.mjs](docs.test.mjs) | 9 项。文档目录、双语 Release 锚点、本地链接、双语 README 版本与 manifest 一致性、预发布版本范围、Demo 静态检查和截图格式。 |
+| [plugin-client.test.mjs](plugin-client.test.mjs) | 35 项。Host/Client bundle、两个槽位、缺槽位降级、模拟 Host 路由与跨设备收敛、失败状态、行身份读取、颜色换算、几何与层叠、portal、动画跟随、alpha.3 原生抽屉属性变化在无 transition 事件时触发重新测量，以及 React 19 保留 API 的静态守卫（不含被移除的 API 或自带 React 副本）。 |
+| [docs.test.mjs](docs.test.mjs) | 11 项。文档目录、双语 Release 锚点、本地链接、双语 README 版本与 manifest 一致性、预发布版本范围、React peer 是否同时接纳 React 18.x 与 19.3、DSH `0.2.3-alpha.4` 是否被声明为已验证且被加载范围接纳、Demo 静态检查和截图格式。 |
 
 浏览器半边通过 `node:vm` 执行手写 bundle，提供 React / ReactDOM 与 DOM 替身；Host 半边按路径导入。没有构建步骤。
 

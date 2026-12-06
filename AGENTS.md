@@ -38,6 +38,12 @@ installation remain separately authorised stages.
 - **Both halves must agree on the route prefix.** `ROUTE_PREFIX` in
   `src/index.js` and `MARKS_ROUTE` in `src/client.js` are checked by a test;
   changing one without the other breaks every device.
+- **The declared React peer spans every shell this plugin serves.** DSH
+  `0.2.3-alpha.3` runs the client on React 19.3 while every verified release
+  before it runs on React 18.x, and one build serves the whole verified list, so
+  `peerDependencies.react` must admit both (`>=18.2.0 <20.0.0` today). The
+  browser half may use only React APIs React 19 keeps; a test enforces the
+  range, and another rejects the removed APIs and any bundled React copy.
 - **Record unanswered product choices** rather than inventing behaviour.
 
 ## Product invariants
