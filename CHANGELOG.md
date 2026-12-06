@@ -8,6 +8,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.22] - 2026-12-06
+
+### Changed
+
+- Record DSH `0.2.3-alpha.4` compatibility, retaining the 19 previously
+  verified releases; synchronise both READMEs and bilingual Release notes to
+  `0.1.22`.
+- Add `>=0.2.3-alpha.4 <0.3.0` to `engines.dsh` and both DSH peer ranges, so
+  the declared load range changes while executable code does not.
+- Update DSH channels on 2026-12-06: `alpha` is `0.2.3-alpha.4`, while `latest`
+  and `next` remain `0.2.2-rc.5`.
+
+### Verification and limits
+
+- DSH `0.2.3-alpha.4` moves React, React DOM, `react-dom/client`,
+  `react/jsx-runtime` and `@tanstack/react-virtual` out of the shell's static
+  module table into a provider row (`@deepseek-ai/dsh-client-ui-react`, an
+  `immediately` row using `provides`). The runtime stays React 19.3.1 and a
+  bundle's `require('react')` / `require('react-dom')` resolves the same
+  modules, so the browser half needs no change.
+- alpha.4's other client changes miss this plugin's registrations: `AppFrame`
+  gates the sidebar column on `sidebarOccupied` and keeps an open drawer at
+  `transform: none` (the chip layer portals to `document.body`, positions from
+  row rects and mirrors the outermost ancestor z-index); the `Rows` /
+  `SidebarRoot` edits are handler refactors; `ui-slots` is source-identical;
+  both slots gained only a doc comment; Session rows still carry
+  `data-row-key="session:<id>"` and the drawer attributes are unchanged.
+- `dsh-host-webserver` is byte-identical apart from its version; `auth` and the
+  `(req, res, peer)` handler shape are unchanged. On the running alpha.4 Host,
+  the marks route answers `401` while a sibling path under the same prefix
+  answers `404`.
+- All 46 unit tests pass, including a new one that pins `0.2.3-alpha.4` as
+  verified and checks that `engines.dsh`, both DSH peers and the React peer
+  admit it.
+- No real GUI, mobile or cross-device visual acceptance is claimed; the live
+  check was an unauthenticated route probe. No marks were written, no temporary
+  server was started, DSH was not restarted, and no other plugin or profile was
+  touched.
+
 ## [0.1.21] - 2026-11-29
 
 ### Changed
