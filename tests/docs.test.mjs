@@ -296,12 +296,52 @@ test('DSH 0.3.0-alpha.1 is declared verified and admitted by the load range', ()
   ]) {
     assert.ok(satisfies('0.3.0-alpha.1', range), `range ${range} must admit verified 0.3.0-alpha.1`);
   }
-  // The verified list's first entry is the newest release the READMEs name, so
-  // a later declaration appended at the bottom would silently document an older
-  // release as current.
-  assert.equal(Object.keys(pkg.dsh.compatibility.dshReleases)[0], '0.3.0-alpha.1');
+  // The verified list is newest-first and every later declaration lands at the
+  // top, so this entry is no longer the leading one once a newer release is
+  // verified. The ordering rule itself is enforced by the check below, which
+  // walks the whole list instead of trusting one position.
+  assert.ok(
+    Object.keys(pkg.dsh.compatibility.dshReleases).includes('0.3.0-alpha.1'),
+    'a verified release stays declared after a newer one is added',
+  );
   // 0.3.0-alpha.1 hands client plugins React 19.3, the runtime the browser half
   // already compiles against and tests pin; keep that admitted.
+  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
+});
+
+test('DSH 0.3.0-rc.1 is declared verified and admitted by the load range', () => {
+  // 0.1.24 is the compatibility re-verification for DSH 0.3.0-rc.1, the release
+  // the developer machine's Host was upgraded to (0.3.0-alpha.1 was the previous
+  // verified claim). Loading was never blocked: DSH checks `engines.dsh` with
+  // `{ includePrerelease: true }` and the `>=0.3.0-alpha.1 <0.4.0` branch names
+  // the 0.3.0 tuple, so node-semver's default rule admits the release candidate
+  // as well. What this release fixes is the claim: the verified list, both
+  // READMEs, the CHANGELOG and the release notes.
+  const pkg = JSON.parse(read('package.json'));
+  const releases = Object.keys(pkg.dsh.compatibility.dshReleases);
+  assert.equal(
+    pkg.dsh.compatibility.dshReleases['0.3.0-rc.1'],
+    'compatible',
+    'the DSH release this build was checked against must be declared verified',
+  );
+  for (const range of [
+    pkg.engines.dsh,
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
+  ]) {
+    assert.ok(satisfies('0.3.0-rc.1', range), `range ${range} must admit verified 0.3.0-rc.1`);
+  }
+  // The newest verified release leads the list, and the list stays newest-first
+  // end to end: an entry appended at the bottom would make both READMEs document
+  // an older release as the current one.
+  assert.equal(releases[0], '0.3.0-rc.1', 'the newest verified release leads the list');
+  for (let index = 1; index < releases.length; index += 1) {
+    assert.ok(
+      compareVersions(parseVersion(releases[index - 1]), parseVersion(releases[index])) > 0,
+      `the verified list must stay newest-first: ${releases[index - 1]} before ${releases[index]}`,
+    );
+  }
+  // 0.3.0-rc.1 keeps the same React 19.3 client runtime alpha.1 shipped.
   assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
 });
 
