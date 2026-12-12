@@ -8,6 +8,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.24] - 2026-12-12
+
+### Changed
+
+- Record DSH `0.3.0-rc.1` compatibility, the release npm's `next` tag
+  carries and the one the running Host was upgraded to, retaining the 21
+  previously verified releases; synchronise both READMEs, `tests/README.md`
+  and the bilingual Release notes to `0.1.24`.
+- No load-range change: `>=0.3.0-alpha.1 <0.4.0` already names the `0.3.0`
+  tuple, so it admits `0.3.0-rc.1` under node-semver's default rule as well as
+  under DSH's `includePrerelease` precheck. Executable code, the declared
+  ranges, the storage format and the routes are unchanged.
+- Update DSH channels on 2026-12-12: `next` is `0.3.0-rc.1`, `alpha` is
+  `0.3.0-alpha.1`, and `latest` remains `0.2.2-rc.5`.
+
+### Verification and limits
+
+- `0.3.0-rc.1` ships no upgrade-guide section of its own (the installed
+  package's `docs/upgrade-guide` still ends at `v0.3.0-alpha.1`, whose single
+  entry removes the rewind client), so the delta was measured directly between
+  the two npm releases, package by package: `dsh-client-ui-layout`,
+  `dsh-client-ui-conversation` and `dsh-web` differ only in their
+  `package.json` version; `dsh-client-ui-workspace`'s client bundle is
+  byte-identical, so Session rows still carry `data-row-key="session:<id>"`;
+  `dsh-client-modules` changes only its release commit constant;
+  `dsh-cordis-client-runner` changes only the generated slot catalogue —
+  `conversation.session.header.utilities` is byte-identical, `shell.overlay`
+  loses the removed rewind overlay as an occupant, and one unrelated
+  `conversation.session.panel.activity.item.actions` slot is added.
+- The React runtime is still 19.3.1, which the declared `react` peer admits.
+- On the running `0.3.0-rc.1` Host the plugin row is active, the boot log
+  refuses only `dsh-cost-meter` and `browser-use-playwright-mcp`, the composed
+  profile tree still carries the entry with its `dataDir`, and
+  `GET /plugins/dsh-session-colors/marks` answers `401` while a sibling path
+  under the same prefix answers `404`.
+- 48 unit tests pass, one of them new: it pins `0.3.0-rc.1` as verified,
+  checks `engines.dsh`, both DSH peers and the React peer admit it, and walks
+  the whole verified list to require it to stay newest-first.
+- **No real GUI, mobile or cross-device visual acceptance was performed**: the
+  live check is an unauthenticated route probe, no colour mark was written, no
+  temporary server was started, DSH was not restarted, and no other plugin or
+  the local profile was modified.
+
 ## [0.1.23] - 2026-12-12
 
 ### Changed
