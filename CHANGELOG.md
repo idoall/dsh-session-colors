@@ -8,6 +8,60 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.23] - 2026-12-12
+
+### Changed
+
+- Record DSH `0.3.0-alpha.1` compatibility, the release npm's `alpha` tag has
+  carried since 2026-12-12, retaining the 20 previously verified releases;
+  synchronise both READMEs, `tests/README.md` and the bilingual Release notes
+  to `0.1.23`.
+- Add `>=0.3.0-alpha.1 <0.4.0` to `engines.dsh` and both DSH peer ranges, so
+  the declared load range changes while executable code does not.
+- Update DSH channels on 2026-12-12: `alpha` is `0.3.0-alpha.1`, while `latest`
+  and `next` remain `0.2.2-rc.5`.
+
+### Verification and limits
+
+- `0.3.0-alpha.1` is the release immediately after `0.2.3-alpha.4` (npm lists
+  nothing between them), so the newest shipped guide section, `v0.2.3-alpha.4`,
+  is the delta this plugin had to survive. None of its 22 entries reaches a
+  surface this plugin uses: agent-creation registry and launcher identities,
+  app-cast frame rate, Computer Use windows, `dsh-agent-loop` declarative
+  config, the DeepSeek chat import bundle, the `exec-host` rename and its SSH
+  settings, Forge failures and viewer lists, the pi-ai 1.9 catalogue,
+  projection cache/publication/stopped units, PTC bootstrap protocol 6, array
+  Session data, registered Session state in `ctx.sessionData`, Session panel
+  activities, subagent providers, unrecorded Session presets and the
+  working-directory context plugin.
+- Every surface this plugin uses was re-checked on the installed
+  `0.3.0-alpha.1`: both slots and their kinds, the session-scoped `sessionId`
+  prop, `ctx.slots.inject` / `register` (including the list `label`), the
+  `@deepseek-ai/dsh-client-ui-react` row still providing `react`,
+  `react-dom`, `react-dom/client` and `react/jsx-runtime` (React 19), Session
+  rows still carrying `data-row-key="session:<id>"` / `role="treeitem"` /
+  `aria-selected`, `[data-window-drag-exclude]` still set by shipped rows,
+  `manifestVersion` still 1, the `__ModuleLoader__.load({id, factory})`
+  contract, and `dsh-host-webserver` still taking
+  `webServer.register({ kind, path, handler, auth })` with the admitted Peer as
+  the handler's third argument while `connection.requestRejection` stays
+  absent.
+- Loading was never blocked: DSH checks `engines.dsh` with
+  `{ includePrerelease: true }`, which already admitted `0.3.0-alpha.1` through
+  `>=0.2.3-alpha.4 <0.3.0`. The stale part was the declaration — under
+  node-semver's default rule, which this suite and `pnpm` use, a `0.3.0`
+  prerelease needs a comparator spelling that tuple, which is why this release
+  adds one, exactly as every earlier alpha got its own branch.
+- On the running `0.3.0-alpha.1` Host, `GET /plugins/dsh-session-colors/marks`
+  answers `401` and a sibling path under the same prefix answers `404`,
+  showing the routes are registered and the auth fence is applied.
+- 47 unit tests pass, one of them new: it pins `0.3.0-alpha.1` as verified,
+  checks `engines.dsh`, both DSH peers and the React peer admit it, and
+  requires the verified list's first entry to be the newest release.
+- **Not accepted**: real GUI, mobile or cross-device visual verification. The
+  live check is an unauthenticated route probe; no mark was written, no
+  temporary server started, DSH was not restarted, and no other plugin or the
+  local profile was modified.
 ## [0.1.22] - 2026-12-06
 
 ### Changed

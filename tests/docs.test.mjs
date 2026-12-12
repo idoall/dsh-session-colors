@@ -272,6 +272,39 @@ test('DSH 0.2.3-alpha.4 is declared verified and admitted by the load range', ()
   assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
 });
 
+test('DSH 0.3.0-alpha.1 is declared verified and admitted by the load range', () => {
+  // 0.1.23 is the compatibility re-verification for DSH 0.3.0-alpha.1, the
+  // release npm's `alpha` tag now carries. Loading was never blocked: DSH
+  // checks `engines.dsh` with `{ includePrerelease: true }`, so the last
+  // `>=0.2.3-alpha.4 <0.3.0` branch already admitted 0.3.0-alpha.1. What was
+  // stale is the claim. Under node-semver's default rule — the one this suite
+  // and `pnpm` use — a 0.3.0 prerelease is admitted only by a comparator that
+  // spells the 0.3.0 tuple with a prerelease, which is why every earlier alpha
+  // got its own branch. Without one, the verified list would name a release the
+  // declared ranges do not accept, and the READMEs would keep calling 0.2.3-alpha.4
+  // the newest alpha after npm's `alpha` tag moved on.
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(
+    pkg.dsh.compatibility.dshReleases['0.3.0-alpha.1'],
+    'compatible',
+    'the DSH release this build was checked against must be declared verified',
+  );
+  for (const range of [
+    pkg.engines.dsh,
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
+  ]) {
+    assert.ok(satisfies('0.3.0-alpha.1', range), `range ${range} must admit verified 0.3.0-alpha.1`);
+  }
+  // The verified list's first entry is the newest release the READMEs name, so
+  // a later declaration appended at the bottom would silently document an older
+  // release as current.
+  assert.equal(Object.keys(pkg.dsh.compatibility.dshReleases)[0], '0.3.0-alpha.1');
+  // 0.3.0-alpha.1 hands client plugins React 19.3, the runtime the browser half
+  // already compiles against and tests pin; keep that admitted.
+  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
+});
+
 test('every standalone demo has one inline script that parses without dependencies', () => {
   assert.ok(demos.length > 0, 'the repository ships standalone demos');
   for (const name of demos) {
