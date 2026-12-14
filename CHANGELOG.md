@@ -8,6 +8,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.25] - 2026-12-14
+
+### Changed
+
+- Record DSH `0.3.0-rc.2` compatibility, the release npm's `latest` and
+  `next` tags both carry and the one the running Host was upgraded to,
+  retaining the 22 previously verified releases; synchronise both READMEs,
+  `tests/README.md` and the bilingual Release notes to `0.1.25`.
+- No load-range change: `>=0.3.0-alpha.1 <0.4.0` already names the `0.3.0`
+  tuple, so it admits `0.3.0-rc.2` under node-semver's default rule as well as
+  under DSH's `includePrerelease` precheck. Executable code, the declared
+  ranges, the storage format and the routes are unchanged.
+- Update DSH channels on 2026-12-14: `latest` and `next` are both
+  `0.3.0-rc.2`, and `alpha` is `0.3.0-alpha.1`.
+
+### Verification and limits
+
+- `0.3.0-rc.2` is the follow-up to the Computer-use bundle retirement: its
+  only upgrade-guide section (`v0.3.0-rc.2/cua-native-cleanup`) tells a
+  source-checkout builder to delete stale CUA build output so `make clean`
+  stops aborting. Nothing in it reaches this plugin, and the delta was still
+  measured directly between the two npm releases, package by package:
+  `dsh-host-webserver`, `dsh-package-manifest`, `dsh-client-ui-layout`,
+  `dsh-client-ui-conversation`, `dsh-client-ui-workspace`,
+  `dsh-client-ui-react` and `dsh-web` are byte-identical apart from their
+  `package.json` version; `dsh-client-modules` changes one doc comment and its
+  embedded release commit constant; `dsh-cordis-client-runner` changes only
+  the generated slot catalogue — `conversation.session.header.utilities` and
+  `shell.overlay` are untouched, and the added `plugins.item.control` slot
+  belongs to the built-in Computer-use settings card.
+- The React runtime is still 19.3.1, which the declared `react` peer admits.
+- On the running `0.3.0-rc.2` Host the plugin row is composed with its
+  `dataDir` and is not skipped, while the same boot refuses
+  `@deepseek-ai/dsh-feishu` and `dsh-cost-meter` because their `engines.dsh`
+  enumerates versions instead of naming a tuple; `GET
+  /plugins/dsh-session-colors/marks` answers `401` while a sibling path under
+  the same prefix answers `404`.
+- 50 unit tests pass, two of them new: one pins `0.3.0-rc.2` as verified and
+  checks `engines.dsh`, both DSH peers and the React peer admit it, and walks
+  the whole verified list to require it to stay newest-first; the other
+  requires the declared DSH range to stay open-ended — it must admit
+  `0.3.0-rc.3`, `0.3.0` and `0.3.1` without a new release and still refuse
+  `0.4.0`.
+- **No real GUI, mobile or cross-device visual acceptance was performed**: the
+  live check is an unauthenticated route probe, no colour mark was written, no
+  temporary server was started, DSH was not restarted, and no other plugin or
+  the local profile was modified.
+
 ## [0.1.24] - 2026-12-12
 
 ### Changed
