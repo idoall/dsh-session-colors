@@ -331,10 +331,10 @@ test('DSH 0.3.0-rc.1 is declared verified and admitted by the load range', () =>
   ]) {
     assert.ok(satisfies('0.3.0-rc.1', range), `range ${range} must admit verified 0.3.0-rc.1`);
   }
-  // The newest verified release leads the list, and the list stays newest-first
-  // end to end: an entry appended at the bottom would make both READMEs document
-  // an older release as the current one.
-  assert.equal(releases[0], '0.3.0-rc.1', 'the newest verified release leads the list');
+  // A release stays declared after a newer one is added, and the list stays
+  // newest-first end to end: an entry appended at the bottom would make both
+  // READMEs document an older release as the current one.
+  assert.ok(releases.includes('0.3.0-rc.1'), 'a verified release stays declared after a newer one is added');
   for (let index = 1; index < releases.length; index += 1) {
     assert.ok(
       compareVersions(parseVersion(releases[index - 1]), parseVersion(releases[index])) > 0,
@@ -343,6 +343,68 @@ test('DSH 0.3.0-rc.1 is declared verified and admitted by the load range', () =>
   }
   // 0.3.0-rc.1 keeps the same React 19.3 client runtime alpha.1 shipped.
   assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
+});
+
+test('DSH 0.3.0-rc.2 is declared verified and admitted by the load range', () => {
+  // 0.1.25 is the compatibility re-verification for DSH 0.3.0-rc.2, the release
+  // the developer machine's Host was upgraded to. Unlike rc.1 it does ship an
+  // upgrade-guide section, and that section is about deleting stale CUA build
+  // output in a source checkout — nothing this plugin loads. Loading was never
+  // blocked: `{ includePrerelease: true }` plus the `>=0.3.0-alpha.1 <0.4.0`
+  // branch admit the release candidate. What this release fixes is the claim.
+  const pkg = JSON.parse(read('package.json'));
+  const releases = Object.keys(pkg.dsh.compatibility.dshReleases);
+  assert.equal(
+    pkg.dsh.compatibility.dshReleases['0.3.0-rc.2'],
+    'compatible',
+    'the DSH release this build was checked against must be declared verified',
+  );
+  for (const range of [
+    pkg.engines.dsh,
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
+  ]) {
+    assert.ok(satisfies('0.3.0-rc.2', range), `range ${range} must admit verified 0.3.0-rc.2`);
+  }
+  // The newest verified release leads the list, and the list stays newest-first
+  // end to end: an entry appended at the bottom would make both READMEs document
+  // an older release as the current one.
+  assert.equal(releases[0], '0.3.0-rc.2', 'the newest verified release leads the list');
+  for (let index = 1; index < releases.length; index += 1) {
+    assert.ok(
+      compareVersions(parseVersion(releases[index - 1]), parseVersion(releases[index])) > 0,
+      `the verified list must stay newest-first: ${releases[index - 1]} before ${releases[index]}`,
+    );
+  }
+  // 0.3.0-rc.2 keeps the React 19.3.1 client runtime, inside the React peer.
+  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
+});
+
+test('the declared DSH range stays open-ended instead of enumerating releases', () => {
+  // DSH 0.3.0-rc.2 refuses a plugin whose requirement names releases one by one.
+  // The other plugin installed on the verification machine, `dsh-cost-meter`
+  // 1.9.112, declares `>=0.2.0-rc.1 <0.3.0-0 || 0.3.0-alpha.1 || 0.3.0-rc.1`, so
+  // the rc.2 boot skipped it as incompatible and the user lost the feature
+  // without touching the plugin. A tail like `>=0.3.0-alpha.1 <0.4.0` cannot rot
+  // that way: it names a tuple, so every later 0.3.x prerelease and patch is
+  // admitted without shipping a new plugin release. This test fails the day
+  // someone narrows the tail back to a finite list of known-good versions.
+  const pkg = JSON.parse(read('package.json'));
+  for (const range of [
+    pkg.engines.dsh,
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
+  ]) {
+    for (const [version, why] of [
+      ['0.3.0-rc.3', 'the next release candidate'],
+      ['0.3.0', 'the 0.3.0 release the candidate precedes'],
+      ['0.3.1', 'a later 0.3.x patch'],
+    ]) {
+      assert.ok(satisfies(version, range), `range ${range} must admit ${why} (${version}) without a new release`);
+    }
+    // The guard must have teeth where the plugin genuinely does not apply.
+    assert.equal(satisfies('0.4.0', range), false, `range ${range} must still refuse the 0.4 line`);
+  }
 });
 
 test('every standalone demo has one inline script that parses without dependencies', () => {
