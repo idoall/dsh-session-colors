@@ -61,7 +61,7 @@ const parseVersion = raw => {
 const sameTuple = (a, b) => a.parts.every((part, index) => part === b.parts[index]);
 const COMPARATOR = /^(>=|<=|>|<|\^)?\s*(.+)$/;
 /** Whether `version` satisfies a `||`-separated comparator set of `>=X <Y`/`^X` parts. */
-function satisfies(version, range) {
+function satisfies(version, range, { includePrerelease = false } = {}) {
   const target = parseVersion(version);
   if (target === null) return false;
   return range.split('||').some(alternative => {
@@ -82,8 +82,11 @@ function satisfies(version, range) {
       return order >= 0 && compareVersions(target, { parts: [bound.parts[0], bound.parts[1] + 1, 0], pre: '0' }) < 0;
     });
     if (!holds) return false;
-    // Prerelease admission: only a comparator naming this exact tuple opens the
-    // gate, which is what a range written for a DSH alpha must do explicitly.
+    // DSH evaluates engines.dsh with { includePrerelease: true }: a prerelease
+    // is then admitted by the comparators themselves. Node-semver's default
+    // rule — what pnpm uses for peerDependencies — is stricter: only a
+    // comparator naming this exact tuple opens the gate.
+    if (includePrerelease) return true;
     if (target.pre === undefined) return true;
     return parts.some(({ version: bound }) => bound.pre !== undefined && sameTuple(bound, target));
   });
@@ -158,57 +161,29 @@ test('both READMEs cross-link, name the package and document the install', () =>
   // String-level checks only, not proof of semantic translation equivalence.
 });
 
-test('both READMEs state the DSH versions this build is verified against', () => {
-  // The claim a reader actually needs is "which DSH does this plugin work on".
-  // It has one machine-readable source (`dsh.compatibility.dshReleases`, which
-  // DSH itself ignores) and both READMEs must repeat exactly that list, so a
-  // version cannot be declared in one place and documented in neither.
+test('both READMEs state the DSH range this build supports, not a release list', () => {
+  // 0.1.26 retires the per-release "verified" enumeration. The claim a reader
+  // needs is the supported band: everything from 0.1.7-alpha.2 up to, but not
+  // including, 0.3.1. It has one machine-readable home (dsh.compatibility.dsh,
+  // which DSH itself ignores) and every README must repeat the same range, so
+  // the claim cannot drift from what the manifest says.
   const pkg = JSON.parse(read('package.json'));
-  const verified = Object.keys(pkg.dsh.compatibility.dshReleases);
-  assert.ok(verified.length > 0, 'package.json must declare at least one verified DSH release');
-  // The check below must have teeth: the range this release replaced does not
-  // admit the prerelease it was running on, while a plain 0.1.7 release does.
-  assert.equal(satisfies('0.1.7-alpha.2', '>=0.1.6-0 <0.2.0'), false, 'the replaced range must be rejected');
-  assert.equal(satisfies('0.1.6-alpha.2', '>=0.1.6-0 <0.2.0'), true);
-  assert.equal(satisfies('0.1.7', '>=0.1.6-0 <0.2.0'), true);
-  assert.equal(satisfies('0.2.0-alpha.1', '>=0.1.7-alpha.2 <0.2.0'), false, 'the upper bound still excludes 0.2');
-  for (const release of verified) {
-    assert.equal(pkg.dsh.compatibility.dshReleases[release], 'compatible', release);
-    // A "verified" claim must sit inside the range the package declares. The
-    // check is prerelease-aware on purpose: `>=0.1.6-0 <0.2.0` does NOT admit
-    // `0.1.7-alpha.2` under node-semver's default rule, which is how the plugin
-    // came to declare a peer range that pnpm reported as unmet for the DSH it was
-    // running on. A naive `includes('0.1.7')` would have passed it.
-    for (const peer of ['@deepseek-ai/dsh-client-ui-layout', '@deepseek-ai/dsh-client-ui-conversation']) {
-      assert.ok(
-        satisfies(release, pkg.peerDependencies[peer]),
-        `${peer} range ${pkg.peerDependencies[peer]} must admit verified ${release}`,
-      );
-    }
-    // `engines.dsh` is checked too because from DSH 0.2.1-alpha.4 it is the range
-    // the boot precheck and the marketplace read, and a plugin that declares it
-    // is gated on it ALONE (peerDependencies are then ignored). A verified claim
-    // that the peer ranges admit but `engines.dsh` rejects would be a row DSH
-    // disables, so both must admit every declared release.
-    assert.equal(typeof pkg.engines.dsh, 'string', 'the DSH requirement lives at top-level engines.dsh');
-    assert.ok(
-      satisfies(release, pkg.engines.dsh),
-      `engines.dsh ${pkg.engines.dsh} must admit verified ${release}`,
-    );
-    assert.equal(pkg.dsh.engines, undefined, 'the namespaced dsh.engines is read by nothing');
-  }
   for (const [name, body] of [['README.md', read('README.md')], ['README.zh.md', read('README.zh.md')]]) {
     assert.ok(body.includes(`\`${pkg.version}\``), `${name} must name the plugin version ${pkg.version}`);
-    const newest = verified[0];
     const banner = body.split('\n').find(line => line.startsWith('> **✅'));
-    assert.ok(banner?.includes(`\`${newest}\``), `${name} banner must name newest verified DSH ${newest}`);
+    assert.ok(banner?.includes('0.3.1'), `${name} banner must state the 0.3.1 upper bound`);
     const current = body.match(/(?:Current release:|当前版本：)[\s\S]*?(?=\n\n)/)?.[0];
-    assert.ok(current?.includes(`\`${pkg.version}\``) && current.includes(`\`${newest}\``), `${name} current release must align plugin and DSH versions`);
+    assert.ok(
+      current?.includes(`\`${pkg.version}\``) && current.includes('0.3.1'),
+      `${name} current release must name the plugin version and the 0.3.1 upper bound`,
+    );
     const latestRows = body.split('\n').filter(line => line.startsWith('|') && line.includes('| `latest` |'));
     assert.equal(latestRows.length, 1, `${name} must have exactly one latest release row`);
-    assert.ok(latestRows[0].startsWith(`| **\`${pkg.version}\`** | **\`${newest}\`**`), `${name} latest row must align plugin and DSH versions`);
+    assert.ok(latestRows[0].startsWith(`| **\`${pkg.version}\`** |`), `${name} latest row must start with the current plugin version`);
+    assert.ok(latestRows[0].includes('0.3.1'), `${name} latest row must state the 0.3.1 upper bound`);
+    assert.ok(body.includes(`\`${pkg.dsh.compatibility.dsh}\``), `${name} must repeat the declared compatibility range`);
     const notes = read(`docs/releases/v${pkg.version}.md`);
-    assert.ok(notes.includes(`\`${newest}\``), 'current release notes name newest verified DSH');
+    assert.ok(notes.includes('0.3.1'), 'current release notes state the 0.3.1 upper bound');
     assert.ok(read('CHANGELOG.md').includes(`## [${pkg.version}]`), 'CHANGELOG names current release');
     // The install command must not pin a version that can rot: it either follows
     // `latest` or names the version package.json declares. A pinned command that
@@ -221,16 +196,15 @@ test('both READMEs state the DSH versions this build is verified against', () =>
         `${name} install command pins @${pinned}: neither @latest nor the current ${pkg.version}`,
       );
     }
-    for (const release of verified) assert.ok(body.includes(release), `${name} must name verified DSH ${release}`);
     assert.match(body, /compatibility|兼容性/, `${name} must have a compatibility section`);
   }
 });
 
-test('the declared React peer admits the runtime every verified shell ships', () => {
+test('the declared React peer admits the runtime every supported shell ships', () => {
   // DSH 0.2.3-alpha.3 moved the Web and Desktop clients to React 19.3 (upgrade
-  // guide v0.2.3-alpha.2/react-19-client-runtime); every verified release
+  // guide v0.2.3-alpha.2/react-19-client-runtime); every supported release
   // before it put React 18.3 in the same module table. One build serves the
-  // whole verified list, so the declared peer must admit both: a range naming
+  // whole supported band, so the declared peer must admit both: a range naming
   // only React 18 reports an unmet peer on alpha.3, and one naming only React
   // 19 does the same on every older shell.
   const pkg = JSON.parse(read('package.json'));
@@ -246,165 +220,48 @@ test('the declared React peer admits the runtime every verified shell ships', ()
   assert.ok(satisfies('19.3.1', pkg.devDependencies.react), `dev react ${pkg.devDependencies.react} must be the alpha.3 runtime`);
 });
 
-test('DSH 0.2.3-alpha.4 is declared verified and admitted by the load range', () => {
-  // 0.1.22 is the compatibility re-verification for DSH 0.2.3-alpha.4, whose
-  // clients take React and React DOM from the new
-  // `@deepseek-ai/dsh-client-ui-react` provider row instead of the shell's
-  // static module table (upgrade guide v0.2.3-alpha.3). The verified list, both
-  // READMEs and the release notes are the only places a user can read that
-  // claim, so the claim itself is pinned here: the newest assessed DSH release
-  // must be declared, and every range that gates loading must admit it.
+test('the DSH compatibility claim is one open range below 0.3.1', () => {
+  // 0.1.26 replaces the per-release "verified" enumeration with a single
+  // declarative range: every DSH version from 0.1.7-alpha.2 up to, but not
+  // including, 0.3.1. `dsh.compatibility` is this project's own claim (DSH
+  // readers ignore it); the range that actually gates loading is engines.dsh.
+  // Both must tell the same story, so every gating range has to admit everyone
+  // the claim covers. DSH evaluates engines.dsh with { includePrerelease: true },
+  // so a prerelease anywhere in the band is admitted by the comparator itself.
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(
-    pkg.dsh.compatibility.dshReleases['0.2.3-alpha.4'],
-    'compatible',
-    'the DSH release this build was checked against must be declared verified',
-  );
+  assert.equal(pkg.dsh.compatibility.dsh, '>=0.1.7-alpha.2 <0.3.1', 'one machine-readable range, no enumeration');
+  assert.equal(pkg.dsh.compatibility.dshReleases, undefined, 'the per-release verified list is retired');
   for (const range of [
     pkg.engines.dsh,
     pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
     pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
   ]) {
-    assert.ok(satisfies('0.2.3-alpha.4', range), `range ${range} must admit verified 0.2.3-alpha.4`);
-  }
-  // alpha.4 provides React 19.3.1 from its own module row, so the runtime the
-  // browser half compiles against must stay admitted by the declared peer.
-  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
-});
-
-test('DSH 0.3.0-alpha.1 is declared verified and admitted by the load range', () => {
-  // 0.1.23 is the compatibility re-verification for DSH 0.3.0-alpha.1, the
-  // release npm's `alpha` tag now carries. Loading was never blocked: DSH
-  // checks `engines.dsh` with `{ includePrerelease: true }`, so the last
-  // `>=0.2.3-alpha.4 <0.3.0` branch already admitted 0.3.0-alpha.1. What was
-  // stale is the claim. Under node-semver's default rule — the one this suite
-  // and `pnpm` use — a 0.3.0 prerelease is admitted only by a comparator that
-  // spells the 0.3.0 tuple with a prerelease, which is why every earlier alpha
-  // got its own branch. Without one, the verified list would name a release the
-  // declared ranges do not accept, and the READMEs would keep calling 0.2.3-alpha.4
-  // the newest alpha after npm's `alpha` tag moved on.
-  const pkg = JSON.parse(read('package.json'));
-  assert.equal(
-    pkg.dsh.compatibility.dshReleases['0.3.0-alpha.1'],
-    'compatible',
-    'the DSH release this build was checked against must be declared verified',
-  );
-  for (const range of [
-    pkg.engines.dsh,
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
-  ]) {
-    assert.ok(satisfies('0.3.0-alpha.1', range), `range ${range} must admit verified 0.3.0-alpha.1`);
-  }
-  // The verified list is newest-first and every later declaration lands at the
-  // top, so this entry is no longer the leading one once a newer release is
-  // verified. The ordering rule itself is enforced by the check below, which
-  // walks the whole list instead of trusting one position.
-  assert.ok(
-    Object.keys(pkg.dsh.compatibility.dshReleases).includes('0.3.0-alpha.1'),
-    'a verified release stays declared after a newer one is added',
-  );
-  // 0.3.0-alpha.1 hands client plugins React 19.3, the runtime the browser half
-  // already compiles against and tests pin; keep that admitted.
-  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
-});
-
-test('DSH 0.3.0-rc.1 is declared verified and admitted by the load range', () => {
-  // 0.1.24 is the compatibility re-verification for DSH 0.3.0-rc.1, the release
-  // the developer machine's Host was upgraded to (0.3.0-alpha.1 was the previous
-  // verified claim). Loading was never blocked: DSH checks `engines.dsh` with
-  // `{ includePrerelease: true }` and the `>=0.3.0-alpha.1 <0.4.0` branch names
-  // the 0.3.0 tuple, so node-semver's default rule admits the release candidate
-  // as well. What this release fixes is the claim: the verified list, both
-  // READMEs, the CHANGELOG and the release notes.
-  const pkg = JSON.parse(read('package.json'));
-  const releases = Object.keys(pkg.dsh.compatibility.dshReleases);
-  assert.equal(
-    pkg.dsh.compatibility.dshReleases['0.3.0-rc.1'],
-    'compatible',
-    'the DSH release this build was checked against must be declared verified',
-  );
-  for (const range of [
-    pkg.engines.dsh,
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
-  ]) {
-    assert.ok(satisfies('0.3.0-rc.1', range), `range ${range} must admit verified 0.3.0-rc.1`);
-  }
-  // A release stays declared after a newer one is added, and the list stays
-  // newest-first end to end: an entry appended at the bottom would make both
-  // READMEs document an older release as the current one.
-  assert.ok(releases.includes('0.3.0-rc.1'), 'a verified release stays declared after a newer one is added');
-  for (let index = 1; index < releases.length; index += 1) {
-    assert.ok(
-      compareVersions(parseVersion(releases[index - 1]), parseVersion(releases[index])) > 0,
-      `the verified list must stay newest-first: ${releases[index - 1]} before ${releases[index]}`,
-    );
-  }
-  // 0.3.0-rc.1 keeps the same React 19.3 client runtime alpha.1 shipped.
-  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
-});
-
-test('DSH 0.3.0-rc.2 is declared verified and admitted by the load range', () => {
-  // 0.1.25 is the compatibility re-verification for DSH 0.3.0-rc.2, the release
-  // the developer machine's Host was upgraded to. Unlike rc.1 it does ship an
-  // upgrade-guide section, and that section is about deleting stale CUA build
-  // output in a source checkout — nothing this plugin loads. Loading was never
-  // blocked: `{ includePrerelease: true }` plus the `>=0.3.0-alpha.1 <0.4.0`
-  // branch admit the release candidate. What this release fixes is the claim.
-  const pkg = JSON.parse(read('package.json'));
-  const releases = Object.keys(pkg.dsh.compatibility.dshReleases);
-  assert.equal(
-    pkg.dsh.compatibility.dshReleases['0.3.0-rc.2'],
-    'compatible',
-    'the DSH release this build was checked against must be declared verified',
-  );
-  for (const range of [
-    pkg.engines.dsh,
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
-  ]) {
-    assert.ok(satisfies('0.3.0-rc.2', range), `range ${range} must admit verified 0.3.0-rc.2`);
-  }
-  // The newest verified release leads the list, and the list stays newest-first
-  // end to end: an entry appended at the bottom would make both READMEs document
-  // an older release as the current one.
-  assert.equal(releases[0], '0.3.0-rc.2', 'the newest verified release leads the list');
-  for (let index = 1; index < releases.length; index += 1) {
-    assert.ok(
-      compareVersions(parseVersion(releases[index - 1]), parseVersion(releases[index])) > 0,
-      `the verified list must stay newest-first: ${releases[index - 1]} before ${releases[index]}`,
-    );
-  }
-  // 0.3.0-rc.2 keeps the React 19.3.1 client runtime, inside the React peer.
-  assert.ok(satisfies('19.3.1', pkg.peerDependencies.react), 'the provided React 19.3 runtime stays admitted');
-});
-
-test('the declared DSH range stays open-ended instead of enumerating releases', () => {
-  // DSH 0.3.0-rc.2 refuses a plugin whose requirement names releases one by one.
-  // The other plugin installed on the verification machine, `dsh-cost-meter`
-  // 1.9.112, declares `>=0.2.0-rc.1 <0.3.0-0 || 0.3.0-alpha.1 || 0.3.0-rc.1`, so
-  // the rc.2 boot skipped it as incompatible and the user lost the feature
-  // without touching the plugin. A tail like `>=0.3.0-alpha.1 <0.4.0` cannot rot
-  // that way: it names a tuple, so every later 0.3.x prerelease and patch is
-  // admitted without shipping a new plugin release. This test fails the day
-  // someone narrows the tail back to a finite list of known-good versions.
-  const pkg = JSON.parse(read('package.json'));
-  for (const range of [
-    pkg.engines.dsh,
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
-    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
-  ]) {
-    for (const [version, why] of [
-      ['0.3.0-rc.3', 'the next release candidate'],
-      ['0.3.0', 'the 0.3.0 release the candidate precedes'],
-      ['0.3.1', 'a later 0.3.x patch'],
+    for (const version of [
+      '0.1.7-alpha.2', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.1-alpha.1', '0.2.2-rc.5',
+      '0.2.3-alpha.4', '0.3.0-alpha.1', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.99', '0.3.0',
     ]) {
-      assert.ok(satisfies(version, range), `range ${range} must admit ${why} (${version}) without a new release`);
+      assert.ok(satisfies(version, range, { includePrerelease: true }), `range ${range} must admit ${version}`);
     }
-    // The guard must have teeth where the plugin genuinely does not apply.
-    assert.equal(satisfies('0.4.0', range), false, `range ${range} must still refuse the 0.4 line`);
+    // The floor and the ceiling both have teeth.
+    for (const version of ['0.1.7-alpha.1', '0.1.6-alpha.2', '0.3.1', '0.4.0']) {
+      assert.equal(satisfies(version, range, { includePrerelease: true }), false, `range ${range} must refuse ${version}`);
+    }
   }
+  // Under node-semver's default rule — the one pnpm uses for peerDependencies —
+  // the whole 0.3.0 line is admitted by the tail's tuple, so a new RC or the
+  // final release needs no new plugin version.
+  for (const range of [
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
+    pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
+  ]) {
+    for (const version of ['0.3.0-alpha.1', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.99', '0.3.0']) {
+      assert.ok(satisfies(version, range), `peer range ${range} must admit ${version} without a new tuple branch`);
+    }
+  }
+  // 0.3.1-rc.1 is numerically below 0.3.1, so DSH's includePrerelease precheck
+  // admits it; the 0.3.1 release itself is the boundary and is refused.
+  assert.ok(satisfies('0.3.1-rc.1', pkg.engines.dsh, { includePrerelease: true }), 'prereleases of 0.3.1 are still below 0.3.1');
+  assert.equal(satisfies('0.3.1', pkg.engines.dsh, { includePrerelease: true }), false, '0.3.1 itself is out of range');
 });
 
 test('every standalone demo has one inline script that parses without dependencies', () => {

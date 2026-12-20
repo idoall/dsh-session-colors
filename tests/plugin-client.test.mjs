@@ -716,9 +716,11 @@ test('the Host dependency is declared the way DSH 0.1.7 resolves a linked plugin
   assert.equal(pkg.dependencies?.['@deepseek-ai/schemastery'], undefined)
   assert.equal(typeof pkg.peerDependencies['@deepseek-ai/schemastery'], 'string')
   assert.equal(typeof pkg.devDependencies['@deepseek-ai/schemastery'], 'string')
-  // The declared load range must actually admit the verified release: a range
-  // written for an older alpha excludes a newer prerelease under node-semver.
-  assert.equal(pkg.dsh.compatibility.dshReleases['0.1.7-alpha.2'], 'compatible')
+  // The compatibility claim is a range, not a per-release list, and the floor
+  // it names is the oldest DSH release this plugin serves. From 0.1.26 on the
+  // ceiling is 0.3.1 so a new 0.3.0 RC needs no plugin release.
+  assert.equal(pkg.dsh.compatibility.dsh, '>=0.1.7-alpha.2 <0.3.1')
+  assert.equal(pkg.dsh.compatibility.dshReleases, undefined)
   // The DSH requirement lives at the TOP-LEVEL `engines.dsh`: from DSH
   // 0.2.1-alpha.4 that range decides the gate alone (peerDependencies are then
   // ignored), and the marketplace reads the same field. The namespaced
