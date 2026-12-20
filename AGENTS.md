@@ -39,11 +39,17 @@ installation remain separately authorised stages.
   `src/index.js` and `MARKS_ROUTE` in `src/client.js` are checked by a test;
   changing one without the other breaks every device.
 - **The declared React peer spans every shell this plugin serves.** DSH
-  `0.2.3-alpha.3` runs the client on React 19.3 while every verified release
-  before it runs on React 18.x, and one build serves the whole verified list, so
+  `0.2.3-alpha.3` runs the client on React 19.3 while earlier supported
+  releases run on React 18.x, and one build serves the whole supported band, so
   `peerDependencies.react` must admit both (`>=18.2.0 <20.0.0` today). The
   browser half may use only React APIs React 19 keeps; a test enforces the
   range, and another rejects the removed APIs and any bundled React copy.
+- **DSH compatibility is a range, not a per-release list.** From `0.1.26` on,
+  `dsh.compatibility.dsh` states `>=0.1.7-alpha.2 <0.3.1` and `engines.dsh` /
+  the two DSH peers end with `>=0.3.0-alpha.1 <0.3.1`. Every `0.3.0`
+  prerelease and the `0.3.0` final load without a new plugin release; do not
+  reintroduce `dsh.compatibility.dshReleases` or a per-RC version pin. A test
+  pins the range and its `0.3.1` boundary.
 - **Record unanswered product choices** rather than inventing behaviour.
 
 ## Product invariants

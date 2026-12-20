@@ -8,6 +8,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.26] - 2026-12-20
+
+### Changed
+
+- Replace the per-release verified list with one range-based compatibility
+  claim: `dsh.compatibility.dsh` is now `>=0.1.7-alpha.2 <0.3.1` and the
+  newest-first `dsh.compatibility.dshReleases` list of 23 versions is removed.
+- Move the last branch of `engines.dsh` and both DSH peer ranges from
+  `>=0.3.0-alpha.1 <0.4.0` to `>=0.3.0-alpha.1 <0.3.1`, so every 0.3.0
+  prerelease and the 0.3.0 final are covered without a new plugin release.
+  `0.3.1` is the boundary and is refused by both semver rules; a `0.3.1-rc.*`
+  is numerically below it and DSH's `includePrerelease` precheck admits it.
+  Under DSH's own rule the range admits every published DSH version from
+  `0.1.7-alpha.2` on and refuses `0.1.7-alpha.1` and older.
+- Record DSH `0.3.0-rc.3` and `0.3.0-rc.4` compatibility, the releases npm's
+  `latest` and `next` tags carry on 2026-12-20 and the one the running Host
+  was upgraded to; synchronise both READMEs, `tests/README.md`,
+  `docs/RELEASING.md` and the bilingual Release notes to `0.1.26`.
+
+### Verification and limits
+
+- `0.3.0-rc.3` and `0.3.0-rc.4` ship no upgrade-guide entries of their own (the
+  installed package's `docs/upgrade-guide` still ends at `v0.3.0-rc.2`), so
+  the delta was measured directly between the npm releases, step by step.
+  Across `rc.2 → rc.3 → rc.4`, `dsh-host-webserver`,
+  `dsh-package-manifest`, `dsh-client-ui-layout`, `dsh-client-ui-conversation`,
+  `dsh-client-ui-workspace`, `dsh-client-ui-react` and `dsh-web` are
+  byte-identical apart from their `package.json` version;
+  `dsh-client-modules` only changes its embedded release commit constant
+  (`7196f87` → `4dc8703` → `63fc956`); `dsh-cordis-client-runner` only
+  changes its generated slot catalogue — `conversation.session.header.utilities`
+  and `shell.overlay` are untouched, and the added `app-cast.overlay` slot and
+  a `cua` composer occupant are unrelated to this plugin.
+- The React runtime is still 19.3.1, which the declared `react` peer admits.
+- On the running `0.3.0-rc.4` Host the composed profile tree still prints this
+  plugin's entry with its `dataDir` and skips nothing; `GET
+  /plugins/dsh-session-colors/marks` answers `401` while a sibling path under
+  the same prefix answers `404`.
+- All 55 published DSH versions were checked against `engines.dsh` with the
+  installed `semver` and `{ includePrerelease: true }`: every version from
+  `0.1.7-alpha.2` on is admitted; only `0.1.7-alpha.1` and older are refused.
+- 46 unit tests pass. Four per-release tests are removed and a range guard
+  replaces them: it pins `dsh.compatibility.dsh`, rejects any return of the
+  per-release list, requires every gating range to admit the whole band under
+  `includePrerelease` while refusing `0.1.7-alpha.1`, `0.3.1` and `0.4.0`,
+  and checks the default-rule admission of future `0.3.0` prereleases for the
+  peer ranges.
+- **No real GUI, mobile or cross-device visual acceptance was performed**: the
+  live check is an unauthenticated route probe, no colour mark was written, no
+  temporary server was started, DSH was not restarted, and no other plugin or
+  the local profile was modified.
+
 ## [0.1.25] - 2026-12-14
 
 ### Changed
