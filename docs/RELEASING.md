@@ -86,10 +86,10 @@ Never release an uncommitted worktree or reuse a published npm version.
 2. Update the compatibility table in `README.md` and `README.zh.md`: the
    supported DeepSeek Harness range and the npm status of every version. The
    claim is a **range**, not a list of releases — from `0.1.26` on,
-   `dsh.compatibility.dsh` is `>=0.1.7-alpha.2 <0.3.1` — so a new DSH release
+   `dsh.compatibility.dsh` is `>=0.1.7-alpha.2 <0.4.0` — so a new DSH release
    no longer requires a plugin release. Re-verify the range only when a DSH
    release changes a surface this plugin uses, or when the upper bound
-   (`<0.3.1`) is reached. Both READMEs and `package.json`'s
+   (`<0.4.0`) is reached. Both READMEs and `package.json`'s
    `dsh.compatibility.dsh` must state the same range, and a test enforces it.
 3. Bump `package.json`'s `version` together with the release notes and
    `CHANGELOG.md`; only widen or move the compatibility range in the same commit

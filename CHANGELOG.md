@@ -8,6 +8,63 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.27] - 2026-12-24
+
+### Changed
+
+- Widen the range-based compatibility ceiling from `<0.3.1` to `<0.4.0`:
+  `dsh.compatibility.dsh` is `>=0.1.7-alpha.2 <0.4.0` and the last branch of
+  `engines.dsh` and both DSH peer ranges is `>=0.3.0-alpha.1 <0.4.0`. The
+  per-release list stays retired. Every `0.3.x` release and every `0.4.0`
+  prerelease is now covered without a new plugin release.
+- Under DSH's `{ includePrerelease: true }` precheck the range admits every
+  published DSH version from `0.1.7-alpha.2` up to but not including `0.4.0`
+  (including `0.3.0-rc.5`, `0.3.1`, `0.3.5`, `0.4.0-alpha.1`, `0.4.0-rc.1`)
+  and refuses `0.4.0` itself and above. Under node-semver's default rule the
+  trailing branch admits `0.3.0` prereleases and all `0.3.x` finals but not a
+  `0.4.0` prerelease; that stricter rule only affects pnpm's peer warning.
+- Record DSH `0.3.0-rc.5` and `0.4.0-alpha.1` compatibility, the releases npm's
+  `next` and `alpha` tags carry on 2026-12-24 and the one the running Host
+  was upgraded to; synchronise both READMEs, `tests/README.md`,
+  `docs/RELEASING.md`, `AGENTS.md`, `docs/plugin-design.zh.md` and the
+  bilingual Release notes to `0.1.27`.
+
+### Verification and limits
+
+- `0.3.0-rc.5` changes only `dsh-client-modules`' embedded release commit
+  constant (`63fc956` → `2166715`); every other package this plugin uses is
+  byte-identical apart from its version.
+- `0.4.0-alpha.1` ships eleven upgrade-guide sections (auxiliary models, Cordis
+  associated service keys `remote.<ns>` → `remote:<ns>`, `ctx.on` listener
+  options, Workspace environments and dialogs, `workspace.json` v3, …), none of
+  which reaches this plugin: its `inject` lists only plain service names and
+  it registers no Cordis listeners. `dsh-host-webserver` changes comments only;
+  the `conversation.session.header.utilities` slot catalogue entry is
+  byte-identical; `shell.overlay` keeps its register options and only gains
+  unrelated occupants; `dsh-client-ui-workspace` still renders
+  `data-row-key="session:<id>"`, `role="treeitem"` and `aria-selected`
+  (`Rows.module.css` byte-identical); `dsh-client-ui-layout` still sets
+  `data-sidebar-collapsed` and `data-sidebar-drawer`; `dsh-client-ui-slots`,
+  `dsh-client-modules`' client bundle and `dsh-client-locale` are unchanged;
+  React is still 19.3.1.
+- The installed `0.1.26` is skipped on the running `0.4.0-alpha.1` Host because
+  its ceiling is `<0.3.1`, so `GET /plugins/dsh-session-colors/marks` answers
+  `404`. `dsh-app-boot`'s precheck is unchanged: `engines.dsh` alone with
+  `{ includePrerelease: true }`; with `0.1.27`'s manifest it admits
+  `0.4.0-alpha.1` and refuses `0.4.0`.
+- All 57 published DSH versions were checked against `engines.dsh` with the
+  installed `semver` and `{ includePrerelease: true }`: every version from
+  `0.1.7-alpha.2` on is admitted; only `0.1.7-alpha.1` and the 24 older
+  versions are refused.
+- `pnpm install --frozen-lockfile` passes locally after the lockfile's two peer
+  specifiers were synchronised to `<0.4.0`.
+- 46 unit tests pass; the range guard's assertions moved to the `<0.4.0`
+  boundary (admit `0.3.0-rc.5`, `0.3.1`, `0.3.5`, `0.4.0-alpha.1`,
+  `0.4.0-rc.1` under `includePrerelease`; refuse `0.4.0`, `0.4.1`, `0.5.0`).
+- **No real GUI, mobile or cross-device visual acceptance was performed**: no
+  colour mark was written, no temporary server was started, DSH was not
+  restarted, and no other plugin or the local profile was modified.
+
 ## [0.1.26] - 2026-12-20
 
 ### Changed

@@ -28,7 +28,7 @@
 | `src/index.js` | Host 半边：**刻意无状态**，不写任何 Session 事件、不注册 Host 服务 |
 | `src/client.js` | 浏览器半边：手写 `__ModuleLoader__` bundle（**免构建**），只 require `react` 与 `react-dom`（都是 DSH web shell 的 static module） |
 | `tests/plugin-client.test.mjs` | 35 项：bundle 结构、两个 seat、缺 slot 降级、按 Host/Session 分键、清除、快照引用稳定、未解析 Host 不落盘、坏数据忽略、`data-row-key` 取 id（含 fiber 回退与环终止）、颜色换算、色块几何、层叠层级、portal、手机抽屉跟随、动画行跟随、hex 字段宽度、Host 半边、包名/挂载一致性、link 插件依赖声明 |
-| `tests/docs.test.mjs` | 11 项：`docs/` 只放设计记录与图片、全部本地 Markdown 链接与锚点可达、两个 README 互相链接并写明安装、两个 README 与 `dsh.compatibility.dsh` 的范围一致（范围式声明，从 0.1.26 起为 `>=0.1.7-alpha.2 <0.3.1`，含预发布范围判断）、三张 README 截图的签名与尺寸、Demo 的静态卫生（单一 inline script、id 唯一、无外部引用） |
+| `tests/docs.test.mjs` | 11 项：`docs/` 只放设计记录与图片、全部本地 Markdown 链接与锚点可达、两个 README 互相链接并写明安装、两个 README 与 `dsh.compatibility.dsh` 的范围一致（范围式声明，从 0.1.27 起为 `>=0.1.7-alpha.2 <0.4.0`，含预发布范围判断）、三张 README 截图的签名与尺寸、Demo 的静态卫生（单一 inline script、id 唯一、无外部引用） |
 
 ### 两个界面，都走公开 slot
 

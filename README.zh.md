@@ -23,7 +23,7 @@
   <a href="#开发">开发</a>
 </p>
 
-> **✅ 支持 `0.3.1` 以下的全部 DeepSeek Harness 版本** —— 自 `0.1.7-alpha.2` 起，包含整个 `0.3.0` 系列（所有 alpha 与 RC，以及 `0.3.0` 正式版）。已在安装的 `0.3.0-rc.4` 上核查。详见[兼容性](#兼容性)。
+> **✅ 支持 `0.4.0` 以下的全部 DeepSeek Harness 版本** —— 自 `0.1.7-alpha.2` 起，包含整个 `0.3` 系列以及 `0.4.0` 的预发布版本。已在安装的 `0.4.0-alpha.1` 上核查。详见[兼容性](#兼容性)。
 
 > DSH Session Colors 是 DeepSeek Harness 社区插件。它不修改 DSH 核心，也不改写任何会话或工作区数据：一个标记只是"会话 ID → 一个颜色"。
 
@@ -53,7 +53,7 @@
 
 - 带 Web profile 的 DeepSeek Harness
 - DSH `0.2.2` 及更早版本需 Node.js 20 或更新版本；DSH `0.2.3-alpha.1` 起需 Node.js `24.22.3+`（24.x 线）或 `26.13.1+`
-- **支持的 DSH 版本：`0.3.1` 以下、`0.1.7-alpha.2` 起的全部版本** —— 包含整个 `0.3.0` 系列（所有 alpha 与 RC）—— 插件 `0.1.26`
+- **支持的 DSH 版本：`0.4.0` 以下、`0.1.7-alpha.2` 起的全部版本** —— 包含整个 `0.3` 系列以及 `0.4.0` 的预发布版本 —— 插件 `0.1.27`
   （见[兼容性](#兼容性)）
 
 ```sh
@@ -93,11 +93,12 @@ dsh plugin --profile <profile> add link:/path/to/dsh-session-colors
 
 ## 兼容性
 
-当前版本：插件 **`0.1.26`** 支持 **`0.3.1`** 以下的全部 DeepSeek Harness 版本 —— 自 **`0.1.7-alpha.2`** 起，包含整个 `0.3.0` 系列（已在安装的 `0.3.0-rc.4` 上复核）。声明只有一条范围 `>=0.1.7-alpha.2 <0.3.1`：新的 `0.3.0` RC 或 `0.3.0` 正式版都无需再发插件版本。`0.3.1` 及以上不在范围内。
+当前版本：插件 **`0.1.27`** 支持 **`0.4.0`** 以下的全部 DeepSeek Harness 版本 —— 自 **`0.1.7-alpha.2`** 起，包含整个 `0.3` 系列以及 `0.4.0` 的预发布版本（已在安装的 `0.4.0-alpha.1` 上复核）。声明只有一条范围 `>=0.1.7-alpha.2 <0.4.0`：新的 `0.3.x` 版本或 `0.4.0` 预发布都无需再发插件版本。`0.4.0` 及以上不在范围内。
 
 | 插件版本 | 支持的 DeepSeek Harness | npm 发布状态 | 该版本是什么 |
 | --- | --- | --- | --- |
-| **`0.1.26`** | **`>=0.1.7-alpha.2 <0.3.1`** —— `0.3.1` 以下的全部版本（整个 `0.3.0` 系列；最早支持 `0.1.7-alpha.2`） | `latest` | 兼容声明由逐版本清单改为一条范围：`dsh.compatibility.dsh` 与 `engines.dsh`/peer 的最后一段都改为 `>=0.1.7-alpha.2 <0.3.1`（上界由 `<0.4.0` 收到 `<0.3.1`）。记录 `0.3.0-rc.3` 与 `0.3.0-rc.4` 的差异：只有 `dsh-client-modules` 的 commit 常量与生成的槽位目录变化（`app-cast.overlay` 与一个 `cua` 占用者）；其余受用包除版本号外逐字节一致，React 仍 19.3.1。执行代码、存储与路由都不变；从 `0.1.25` 升级无需迁移。 |
+| **`0.1.27`** | **`>=0.1.7-alpha.2 <0.4.0`** —— `0.4.0` 以下的全部版本（整个 `0.3` 系列与 `0.4.0` 预发布；最早支持 `0.1.7-alpha.2`） | `latest` | 把兼容上界由 `<0.3.1` 放宽到 `<0.4.0`（`dsh.compatibility.dsh`、`engines.dsh` 与两个 DSH peer），新的 `0.3.x` 或 `0.4.0` 预发布无需再发插件版本。记录 DSH `0.3.0-rc.5` 与 `0.4.0-alpha.1`：rc.5 只改了 `dsh-client-modules` 的 commit 常量；`0.4.0-alpha.1` 改了工作区对话框/环境、Cordis 关联服务键与布局右栏，这些本插件都没用到——两个槽位、会话行标记、抽屉属性、locale/slots 服务与 `webServer.register` 均未变。执行代码、存储与路由都不变；从 `0.1.26` 升级无需迁移。 |
+| `0.1.26` | **`>=0.1.7-alpha.2 <0.3.1`** —— `0.3.1` 以下的全部版本（整个 `0.3.0` 系列；最早支持 `0.1.7-alpha.2`） | `published` | 兼容声明由逐版本清单改为一条范围：`dsh.compatibility.dsh` 与 `engines.dsh`/peer 的最后一段都改为 `>=0.1.7-alpha.2 <0.3.1`（上界由 `<0.4.0` 收到 `<0.3.1`）。记录 `0.3.0-rc.3` 与 `0.3.0-rc.4` 的差异：只有 `dsh-client-modules` 的 commit 常量与生成的槽位目录变化（`app-cast.overlay` 与一个 `cua` 占用者）；其余受用包除版本号外逐字节一致，React 仍 19.3.1。执行代码、存储与路由都不变；从 `0.1.25` 升级无需迁移。 |
 | `0.1.25` | **`0.3.0-rc.2`**（最新版）、`0.3.0-rc.1`、`0.3.0-alpha.1`、`0.2.3-alpha.4`、`0.2.3-alpha.3`、`0.2.3-alpha.2`、`0.2.2-rc.5`、`0.2.2-rc.4`、`0.2.2-rc.3`、`0.2.2-rc.1`、`0.2.2-alpha.3`、`0.2.2-alpha.2`、`0.2.1-rc.4`、`0.2.1-rc.3`、`0.2.1-rc.2`、`0.2.1-alpha.5`、`0.2.1-alpha.4`、`0.2.1-alpha.3`、`0.2.0-rc.2`、`0.2.0-rc.1`、`0.1.7-rc.2`、`0.1.7-rc.1`、`0.1.7-alpha.2` | `published` | 记录 DSH `0.3.0-rc.2` 兼容性：它是 `0.3.0-rc.1` 之后的下一个版本，也是 Computer use 包转为内置之后的收尾版本——它唯一一条升级指南条目只涉及在源码仓库里删除旧的 CUA 构建产物。`dsh-host-webserver`、`dsh-package-manifest`、`dsh-client-ui-layout`、`dsh-client-ui-conversation`、`dsh-client-ui-workspace` 与 `dsh-web` 除 `package.json` 外逐字节一致；`dsh-client-modules` 只改了注释与内置的 release commit 常量；`dsh-cordis-client-runner` 只改了生成的槽位目录——本插件的两个槽位没有变化，新增的 `plugins.item.control` 属于内置 Computer use 设置卡。React 仍是 19.3.1。执行代码与加载范围均不变，从 `0.1.24` 升级无需迁移。 |
 | `0.1.24` | `0.3.0-rc.1`（最新版）、`0.3.0-alpha.1`、`0.2.3-alpha.4`、`0.2.3-alpha.3`、`0.2.3-alpha.2`、`0.2.2-rc.5`、`0.2.2-rc.4`、`0.2.2-rc.3`、`0.2.2-rc.1`、`0.2.2-alpha.3`、`0.2.2-alpha.2`、`0.2.1-rc.4`、`0.2.1-rc.3`、`0.2.1-rc.2`、`0.2.1-alpha.5`、`0.2.1-alpha.4`、`0.2.1-alpha.3`、`0.2.0-rc.2`、`0.2.0-rc.1`、`0.1.7-rc.2`、`0.1.7-rc.1`、`0.1.7-alpha.2` | `published` | 记录 DSH `0.3.0-rc.1` 兼容性：它是 `0.3.0-alpha.1` 之后的下一个版本，本插件使用的客户端包没有变化——`dsh-client-ui-layout`、`dsh-client-ui-conversation` 与 `dsh-web` 只有版本号不同，`dsh-client-ui-workspace` 的客户端 bundle 逐字节一致，槽位目录的变化都在本插件两个槽位之外，React 仍是 19.3.1。执行代码与加载范围均不变，从 `0.1.23` 升级无需迁移。 |
 | `0.1.23` | `0.3.0-alpha.1`（alpha）、`0.2.3-alpha.4`、`0.2.3-alpha.3`、`0.2.3-alpha.2`、`0.2.2-rc.5`、`0.2.2-rc.4`、`0.2.2-rc.3`、`0.2.2-rc.1`、`0.2.2-alpha.3`、`0.2.2-alpha.2`、`0.2.1-rc.4`、`0.2.1-rc.3`、`0.2.1-rc.2`、`0.2.1-alpha.5`、`0.2.1-alpha.4`、`0.2.1-alpha.3`、`0.2.0-rc.2`、`0.2.0-rc.1`、`0.1.7-rc.2`、`0.1.7-rc.1`、`0.1.7-alpha.2` | `published` | 记录 DSH `0.3.0-alpha.1` 兼容性：npm `alpha` 渠道自 2026-12-12 起指向该版本。它 22 条升级指南条目没有一条落在本插件使用的槽位、路由、客户端模块表或会话行标记上，因此执行代码不变；加载范围新增 `0.3.0-alpha.1` 分支，从 `0.1.22` 升级无需迁移。 |
@@ -125,26 +126,26 @@ dsh plugin --profile <profile> add link:/path/to/dsh-session-colors
 | `0.1.1` | `0.1.6-alpha.2` | 已发布 | 仅文档：打包进 npm 的 README 不再写"尚未发布"，并声明了市场截图。 |
 | `0.1.0` | `0.1.6-alpha.2` | 已发布 | 首个版本：会话颜色标记、宿主侧存储、手机抽屉内可见 |
 
-**`0.1.26` 支持 `0.3.1` 以下的全部 DSH 版本，也是第一版用范围而不是清单来声明这件事的版本。** `0.3.0-rc.3` 与 `0.3.0-rc.4` 紧接 `0.3.0-rc.2`，都没有自己的升级指南条目——安装包里的 `docs/upgrade-guide` 仍止于 `v0.3.0-rc.2/cua-native-cleanup`——所以这次照旧在 npm 发布之间逐包比对。横跨 `rc.2 → rc.3 → rc.4`：`dsh-host-webserver`、`dsh-package-manifest`、`dsh-client-ui-layout`、`dsh-client-ui-conversation`、`dsh-client-ui-workspace`、`dsh-client-ui-react` 与 `dsh-web` 除 `package.json` 外逐字节一致；`dsh-client-modules` 只改了内置的 release commit 常量（`7196f87` → `4dc8703` → `63fc956`）；`dsh-cordis-client-runner` 只改了生成的槽位目录——`conversation.session.header.utilities` 与 `shell.overlay` 未动，新增的 `app-cast.overlay` 槽位与 `cua` 的 composer 占用者都与本插件无关。React 仍是 19.3.1，在声明的 `react` peer 范围内。
+**`0.1.27` 把兼容上界提高到 `0.4.0`，所以 DSH `0.3.0-rc.5` 与 `0.4.0-alpha.1` 无需再发插件版本即可加载。** `0.3.0-rc.5` 只改了 `dsh-client-modules` 内置的 release commit 常量（`63fc956` → `2166715`）。`0.4.0-alpha.1` 带了十一条升级指南——辅助模型、Cordis 关联服务键（`remote.<ns>` → `remote:<ns>`）、`ctx.on` 监听选项、工作区环境与对话框等——但没有一条落在本插件使用的面上：本插件的 `inject` 只列普通服务名（`slots`、`locale`、`layout`、`webServer`、`connection`），不注册任何 Cordis 监听器；两个槽位 `conversation.session.header.utilities` 与 `shell.overlay` 的注册选项不变（header 条目逐字节一致，`shell.overlay` 只是多了 `EditProjectDialog` 等无关占用者）。`dsh-host-webserver` 只改注释；`dsh-client-ui-workspace` 仍渲染 `data-row-key="session:<id>"`、`role="treeitem"` 与 `aria-selected`；`dsh-client-ui-layout` 仍设置 `data-sidebar-collapsed` 与 `data-sidebar-drawer`；`dsh-client-ui-slots` 未变；`dsh-client-modules` 的客户端 bundle 与 `dsh-client-locale` 未变；React 仍是 19.3.1。DSH 的预检语义未变：顶层 `engines.dsh` 单独以 `{ includePrerelease: true }` 求值。
 
-**兼容声明现在是一条 `< 0.3.1` 的开放范围。** `dsh.compatibility.dshReleases`——按最新在前排列的 23 个逐个验证版本（DSH 本身并不读它）——被单条 `dsh.compatibility.dsh: ">=0.1.7-alpha.2 <0.3.1"` 取代；`engines.dsh` 与两个 DSH peer 范围的最后一段也从 `>=0.3.0-alpha.1 <0.4.0` 收到 `>=0.3.0-alpha.1 <0.3.1`。因此 `0.3.0` 系列的每个预发布（alpha、所有 RC）以及 `0.3.0` 正式版，在 node-semver 默认规则与 DSH 的 `{ includePrerelease: true }` 预检下都会被接纳 —— 新的 RC 不再需要发插件版本。`0.3.1` 是边界：正式版在两种规则下都被拒绝；`0.3.1-rc.*` 数值上小于 `0.3.1`，DSH 的预检仍会放行。按运行时自己的规则，这条范围从 `0.1.7-alpha.2` 起覆盖已发布的每一个 DSH 版本，并拒绝 `0.1.7-alpha.1` 及更早版本。
+**声明仍是一条开放范围，上界现在是 `<0.4.0`。** `dsh.compatibility.dsh` 以及 `engines.dsh`、两个 DSH peer 的最后一段改为 `>=0.1.7-alpha.2 <0.4.0` 与 `>=0.3.0-alpha.1 <0.4.0`；逐版本清单保持退役。按 DSH 的 `{ includePrerelease: true }` 预检，它接纳 npm 上自 `0.1.7-alpha.2` 起、`0.4.0` 之前的每一个 DSH 版本——整个 `0.3` 系列、`0.3.1` 及之后的 `0.3.x`、以及 `0.4.0-alpha.1` 等所有 `0.4.0` 预发布——并拒绝 `0.4.0` 本身及以上。`0.4.0` 是边界：旧的上界 `<0.3.1` 拒绝 `0.4.0-alpha.1`（运行中的 Host 跳过了已安装的 `0.1.26`），新的范围接纳它。在 node-semver 默认规则下，末段 `>=0.3.0-alpha.1 <0.4.0` 接纳所有 `0.3.0` 预发布与所有 `0.3.x` 正式版，但不接纳 `0.4.0` 预发布（该元组没有带预发布的比较符）；这条更严格的规则只影响 pnpm 的 peer 警告——DSH 的预检用的是 `includePrerelease`。
 
-**下面这些是在安装好的 `0.3.0-rc.4` 运行时上实测的，不是推断的。** 在运行中的 Host 上，`dsh --profile web --dump-config` 仍带 `dataDir` 打出本插件条目且没有任何跳过项；`GET /plugins/dsh-session-colors/marks` 返回 `401`，同前缀下不存在的路径返回 `404`，说明两条路由都已注册，`auth: 'required'` 栅栏在 handler 之前执行。会话行仍带 `data-row-key="session:<id>"`（`dsh-client-ui-workspace` 的客户端 bundle 逐字节一致），`__ModuleLoader__.load({id, factory})` 仍是客户端格式。
+**下面这些是在安装好的 `0.4.0-alpha.1` 运行时上实测的，不是推断的。** 按 `0.1.27` 的 manifest，DSH 的预检（`semver.satisfies('0.4.0-alpha.1', engines.dsh, { includePrerelease: true })`）接纳本插件并拒绝 `0.4.0`；在运行中的 Host 上，已安装的 `0.1.26` 因上界是 `<0.3.1` 而被跳过，所以 `/plugins/dsh-session-colors/marks` 在安装新版本之前返回 `404`。路由与鉴权形态未变（`webServer.register` 除注释外逐字节一致；`auth: 'required'` 与 Peer 第三参数保留）。没有写入任何颜色标记，也没有修改 profile。
 
 同一条 DSH 版本线还带来一项要求：自 `0.2.3-alpha.1` 起**必须使用 Node.js `24.22.3+`（24.x 线）或 `26.13.1+`**，因为这是首批其内置 `undici` 带上 2026 年 11 月安全修复的版本。更早的 DSH 仍可跑在 Node 20 上，因此本包自身的 `engines.node` 保持 `>=20`，上面这条要求以文档形式说明，而不是在这里强制。
 
 **`0.1.22` 已经确认 alpha.4 其余的客户端变化都碰不到本插件的注册面。**`AppFrame` 只在有插件占用 `sidebar` 槽位时才保留侧栏列（`sidebarOccupied`），打开的抽屉保持 `transform: none` 而不是恒等位移，以免固定定位的后代被抽屉边缘裁切——色块浮层 portal 到 `document.body`、按每行自身的矩形定位、并镜像最外层祖先的 z-index，这两处变化都碰不到它。会话行标记（`data-row-key="session:<id>"`、`role="treeitem"`、`aria-selected`）、抽屉属性、`.listArea` 滚动容器、两个槽位、`__ModuleLoader__.load({id, factory})` 契约、locale 的 `register`/`bind` API 与 macOS 的 `[data-window-drag-exclude]` 规则都未变；`Rows`/`SidebarRoot` 的改动只是把事件处理函数提成 `useCallback`，`dsh-client-ui-slots` 源码逐字节相同，`conversation.session.header.utilities` 与 `shell.overlay` 只多了一段文档注释。Host 侧 `dsh-host-webserver` 除版本号外逐字节相同：`webServer.register` 仍带 `auth`、仍返回 disposer、exact 路由形状不变；`connection.requestRejection` 依旧不存在，而 `0.1.20` 早已按两种形态处理。在运行中的 `0.2.3-alpha.4` Host 上，`GET /plugins/dsh-session-colors/marks` 返回 `401`，同前缀下一个不存在的路径返回 `404`，说明两条路由已注册且鉴权栅栏生效。
 
-46 项单元测试全部通过。范围守卫把 `dsh.compatibility.dsh` 钉在 `>=0.1.7-alpha.2 <0.3.1`，拒绝逐版本清单回潮，要求每个门禁范围在 DSH 的 `includePrerelease` 规则下接纳整个区间并拒绝 `0.1.7-alpha.1`、`0.3.1` 与 `0.4.0`，并检查 peer 范围按默认规则接纳未来的 `0.3.0` 预发布。本次**未完成真实 GUI、移动端或跨设备视觉验收**：本机 Web 服务只监听 LAN 地址且要求认证，本版没有绕过鉴权；上面那次线上核查只是未认证的路由探测，没有写入任何颜色标记，没有启动临时服务，没有重启 DSH，也没有修改其他插件或本机 profile。
+46 项单元测试全部通过。范围守卫把 `dsh.compatibility.dsh` 钉在 `>=0.1.7-alpha.2 <0.4.0`，拒绝逐版本清单回潮，要求每个门禁范围在 DSH 的 `includePrerelease` 规则下接纳整个区间——包括 `0.3.0-rc.5`、`0.3.1`、`0.3.5`、`0.4.0-alpha.1` 与 `0.4.0-rc.1`——并拒绝 `0.1.7-alpha.1`、`0.4.0`、`0.4.1` 与 `0.5.0`，同时检查 peer 范围按默认规则接纳 `0.3.0` 预发布与 `0.3.x` 正式版。本次**未完成真实 GUI、移动端或跨设备视觉验收**：本机 Web 服务只监听 LAN 地址且要求认证，本版没有绕过鉴权；上面那次线上核查只是未认证的路由探测，没有写入任何颜色标记，没有启动临时服务，没有重启 DSH，也没有修改其他插件或本机 profile。
 
-2026-12-20 核查 npm：DSH `latest` 与 `next` 均为 `0.3.0-rc.4`，`alpha` 为 `0.3.0-alpha.1`；本机安装的运行时即为 `0.3.0-rc.4`。
+2026-12-24 核查 npm：DSH `latest` 为 `0.3.0-rc.4`，`next` 为 `0.3.0-rc.5`，`alpha` 为 `0.4.0-alpha.1`；本机安装的运行时即为 `0.4.0-alpha.1`。
 
 `0.1.9` 把那串范围挪到了顶层 `engines.dsh`——`0.2.1-alpha.4` 起由它单独决定门禁，市场读的也是同一字段；这次沿用该位置，未作改动。
-**从 `0.1.25` 升级无需任何迁移。** 仍在更旧的 DSH（含 `0.1.6-alpha.2`）上时，请继续用插件 **`0.1.2`**。更高的 DSH 版本不会被自动宣称为兼容。
+**从 `0.1.26` 升级无需任何迁移。** 仍在更旧的 DSH（含 `0.1.6-alpha.2`）上时，请继续用插件 **`0.1.2`**。更高的 DSH 版本不会被自动宣称为兼容。
 
-- **支持的 DeepSeek Harness** 是一条范围，不是版本清单：[`package.json`](package.json) 里的 `dsh.compatibility.dsh` 写作 `>=0.1.7-alpha.2 <0.3.1`，测试要求两个 README 都重复这一条范围，且落在 `peerDependencies` 与 `engines.dsh` 声明的范围之内。`0.3.1` 以下、`0.1.7-alpha.2` 起的全部版本都在兼容声明内；`0.3.1` 及以上**不在声明内**。因此 `0.3.0` 的 RC 或正式版都无需再发插件版本。
-- `peerDependencies` 声明的范围是 `>=0.1.7-alpha.2 <0.2.0-0 || 0.2.0-rc.1 || 0.2.0-rc.2 || >=0.2.0 <0.3.0 || >=0.2.1-alpha.3 <0.3.0 || >=0.2.2-alpha.2 <0.3.0 || >=0.2.3-alpha.2 <0.3.0 || >=0.2.3-alpha.3 <0.3.0 || >=0.2.3-alpha.4 <0.3.0 || >=0.3.0-alpha.1 <0.3.1`（用于 `dsh-client-ui-layout` 与 `dsh-client-ui-conversation`），顶层 `engines.dsh` 声明同一范围作为 Host 要求。DSH 以 `semver.satisfies(runtime, range, { includePrerelease: true })` 求值，所以预发布同样参与：从 `0.1.7-alpha.2` 起到 `0.3.1` 之前，已发布的每个 DSH 版本都被接纳。更早的那些分支是为了守住 node-semver 默认规则——`pnpm` 对 peer 范围使用它，`tests/docs.test.mjs` 也按它模拟——让每个 `0.1.7`–`0.2.3` 的预发布元组都被接纳；末段 `>=0.3.0-alpha.1 <0.3.1` 写出 `0.3.0` 元组，所以 `0.3.0` 的每个预发布与正式版都无需新增分支。上界刻意收在 `0.3.1` 而不是 `0.4.0`：`0.3.1` 本身就在范围之外。
-- DSH 会在启动时校验这些要求，范围不满足就**直接禁用该插件行**，因此正确范围并非只为展示。自 `0.2.1-alpha.4` 起，预检优先使用顶层 `engines.dsh` 而非 peer 范围（所以 `0.1.9` 把范围移到那里）。声明的 DSH 范围覆盖 `0.3.1` 以下的每个版本，因此本版对 `0.3.0-rc.3`、`0.3.0-rc.4` 与 `0.3.0` 正式版都不需要新增分支。
+- **支持的 DeepSeek Harness** 是一条范围，不是版本清单：[`package.json`](package.json) 里的 `dsh.compatibility.dsh` 写作 `>=0.1.7-alpha.2 <0.4.0`，测试要求两个 README 都重复这一条范围，且落在 `peerDependencies` 与 `engines.dsh` 声明的范围之内。`0.4.0` 以下、`0.1.7-alpha.2` 起的全部版本都在兼容声明内——整个 `0.3` 系列与 `0.4.0` 预发布；`0.4.0` 及以上**不在声明内**。因此新的 `0.3.x` 版本或 `0.4.0` 预发布都无需再发插件版本。
+- `peerDependencies` 声明的范围是 `>=0.1.7-alpha.2 <0.2.0-0 || 0.2.0-rc.1 || 0.2.0-rc.2 || >=0.2.0 <0.3.0 || >=0.2.1-alpha.3 <0.3.0 || >=0.2.2-alpha.2 <0.3.0 || >=0.2.3-alpha.2 <0.3.0 || >=0.2.3-alpha.3 <0.3.0 || >=0.2.3-alpha.4 <0.3.0 || >=0.3.0-alpha.1 <0.4.0`（用于 `dsh-client-ui-layout` 与 `dsh-client-ui-conversation`），顶层 `engines.dsh` 声明同一范围作为 Host 要求。DSH 以 `semver.satisfies(runtime, range, { includePrerelease: true })` 求值，所以预发布同样参与：从 `0.1.7-alpha.2` 起到 `0.4.0` 之前，已发布的每个 DSH 版本都被接纳——包括所有 `0.4.0` 预发布。更早的那些分支是为了守住 node-semver 默认规则——`pnpm` 对 peer 范围使用它，`tests/docs.test.mjs` 也按它模拟——让每个 `0.1.7`–`0.2.3` 的预发布元组都被接纳；末段 `>=0.3.0-alpha.1 <0.4.0` 写出 `0.3.0` 元组，所以 `0.3.0` 的每个预发布与每个 `0.3.x` 正式版都无需新增分支。按这条更严格的规则，`0.4.0` 预发布不被接纳（只有 `includePrerelease` 接纳它）；上界刻意收在 `0.4.0` 而不是 `0.5.0`：`0.4.0` 本身就在范围之外。
+- DSH 会在启动时校验这些要求，范围不满足就**直接禁用该插件行**，因此正确范围并非只为展示。自 `0.2.1-alpha.4` 起，预检优先使用顶层 `engines.dsh` 而非 peer 范围（所以 `0.1.9` 把范围移到那里）。声明的 DSH 范围覆盖 `0.4.0` 以下的每个版本，因此本版对 `0.3.0-rc.5`、`0.3.1`–`0.3.x` 与 `0.4.0-alpha.1` 及未来的 `0.4.0` 预发布都不需要新增分支。
 - DSH 0.1.7-rc.2 新增了一个真正的会话行座位 `sidebar.session.row.leading`（标题前那格 16px）。色块**刻意仍留在自己的点击穿透浮层上**：该座位与状态点共用同一格，且**只在行处于空闲时**才挂载（运行中、等待中、已归档的行都不渲染占位），把色块放进去反而会在最需要它的时候消失。详见[限制](#限制)与设计记录。
 - `@deepseek-ai/schemastery` 声明为 **peer**，不是普通依赖：DSH 0.1.7 只把 link 插件的 **peer** 依赖解析到运行实例，所以用 `link:` 装入本目录时，普通依赖会让宿主半边 import 失败。
 - DSH 升级快于插件时，插件本身不会因此报错：色块依赖 DSH 的行 DOM（见[限制](#限制)），所以 DSH 大改行结构时最坏的结果是**色块不再显示**，不会挡住点击。
