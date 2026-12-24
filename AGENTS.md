@@ -45,11 +45,11 @@ installation remain separately authorised stages.
   browser half may use only React APIs React 19 keeps; a test enforces the
   range, and another rejects the removed APIs and any bundled React copy.
 - **DSH compatibility is a range, not a per-release list.** From `0.1.26` on,
-  `dsh.compatibility.dsh` states `>=0.1.7-alpha.2 <0.3.1` and `engines.dsh` /
-  the two DSH peers end with `>=0.3.0-alpha.1 <0.3.1`. Every `0.3.0`
-  prerelease and the `0.3.0` final load without a new plugin release; do not
+  `dsh.compatibility.dsh` states `>=0.1.7-alpha.2 <0.4.0` and `engines.dsh` /
+  the two DSH peers end with `>=0.3.0-alpha.1 <0.4.0`. Every `0.3.x` release
+  and every `0.4.0` prerelease load without a new plugin release; do not
   reintroduce `dsh.compatibility.dshReleases` or a per-RC version pin. A test
-  pins the range and its `0.3.1` boundary.
+  pins the range and its `0.4.0` boundary.
 - **Record unanswered product choices** rather than inventing behaviour.
 
 ## Product invariants

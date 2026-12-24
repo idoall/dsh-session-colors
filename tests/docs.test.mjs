@@ -164,26 +164,26 @@ test('both READMEs cross-link, name the package and document the install', () =>
 test('both READMEs state the DSH range this build supports, not a release list', () => {
   // 0.1.26 retires the per-release "verified" enumeration. The claim a reader
   // needs is the supported band: everything from 0.1.7-alpha.2 up to, but not
-  // including, 0.3.1. It has one machine-readable home (dsh.compatibility.dsh,
+  // including, 0.4.0. It has one machine-readable home (dsh.compatibility.dsh,
   // which DSH itself ignores) and every README must repeat the same range, so
   // the claim cannot drift from what the manifest says.
   const pkg = JSON.parse(read('package.json'));
   for (const [name, body] of [['README.md', read('README.md')], ['README.zh.md', read('README.zh.md')]]) {
     assert.ok(body.includes(`\`${pkg.version}\``), `${name} must name the plugin version ${pkg.version}`);
     const banner = body.split('\n').find(line => line.startsWith('> **✅'));
-    assert.ok(banner?.includes('0.3.1'), `${name} banner must state the 0.3.1 upper bound`);
+    assert.ok(banner?.includes('0.4.0'), `${name} banner must state the 0.4.0 upper bound`);
     const current = body.match(/(?:Current release:|当前版本：)[\s\S]*?(?=\n\n)/)?.[0];
     assert.ok(
-      current?.includes(`\`${pkg.version}\``) && current.includes('0.3.1'),
-      `${name} current release must name the plugin version and the 0.3.1 upper bound`,
+      current?.includes(`\`${pkg.version}\``) && current.includes('0.4.0'),
+      `${name} current release must name the plugin version and the 0.4.0 upper bound`,
     );
     const latestRows = body.split('\n').filter(line => line.startsWith('|') && line.includes('| `latest` |'));
     assert.equal(latestRows.length, 1, `${name} must have exactly one latest release row`);
     assert.ok(latestRows[0].startsWith(`| **\`${pkg.version}\`** |`), `${name} latest row must start with the current plugin version`);
-    assert.ok(latestRows[0].includes('0.3.1'), `${name} latest row must state the 0.3.1 upper bound`);
+    assert.ok(latestRows[0].includes('0.4.0'), `${name} latest row must state the 0.4.0 upper bound`);
     assert.ok(body.includes(`\`${pkg.dsh.compatibility.dsh}\``), `${name} must repeat the declared compatibility range`);
     const notes = read(`docs/releases/v${pkg.version}.md`);
-    assert.ok(notes.includes('0.3.1'), 'current release notes state the 0.3.1 upper bound');
+    assert.ok(notes.includes('0.4.0'), 'current release notes state the 0.4.0 upper bound');
     assert.ok(read('CHANGELOG.md').includes(`## [${pkg.version}]`), 'CHANGELOG names current release');
     // The install command must not pin a version that can rot: it either follows
     // `latest` or names the version package.json declares. A pinned command that
@@ -220,17 +220,19 @@ test('the declared React peer admits the runtime every supported shell ships', (
   assert.ok(satisfies('19.3.1', pkg.devDependencies.react), `dev react ${pkg.devDependencies.react} must be the alpha.3 runtime`);
 });
 
-test('the DSH compatibility claim is one open range below 0.3.1', () => {
-  // 0.1.26 replaces the per-release "verified" enumeration with a single
-  // declarative range: every DSH version from 0.1.7-alpha.2 up to, but not
-  // including, 0.3.1. `dsh.compatibility` is this project's own claim (DSH
-  // readers ignore it); the range that actually gates loading is engines.dsh.
-  // Both must tell the same story, so every gating range has to admit everyone
-  // the claim covers. DSH evaluates engines.dsh with { includePrerelease: true },
-  // so a prerelease anywhere in the band is admitted by the comparator itself.
+test('the DSH compatibility claim is one open range below 0.4.0', () => {
+  // 0.1.26 replaced the per-release "verified" enumeration with a single
+  // declarative range. 0.1.27 widens its ceiling from 0.3.1 to 0.4.0 so every
+  // DSH version below 0.4.0 — the whole 0.3 line plus the 0.4.0 prereleases —
+  // is covered without a new plugin release. `dsh.compatibility` is this
+  // project's own claim (DSH readers ignore it); the range that actually gates
+  // loading is engines.dsh. Both must tell the same story, so every gating
+  // range has to admit everyone the claim covers. DSH evaluates engines.dsh
+  // with { includePrerelease: true }, so a prerelease anywhere below 0.4.0 is
+  // admitted by the comparators themselves.
   const pkg = JSON.parse(read('package.json'));
-  assert.equal(pkg.dsh.compatibility.dsh, '>=0.1.7-alpha.2 <0.3.1', 'one machine-readable range, no enumeration');
-  assert.equal(pkg.dsh.compatibility.dshReleases, undefined, 'the per-release verified list is retired');
+  assert.equal(pkg.dsh.compatibility.dsh, '>=0.1.7-alpha.2 <0.4.0', 'one machine-readable range, no enumeration');
+  assert.equal(pkg.dsh.compatibility.dshReleases, undefined, 'the per-release verified list stays retired');
   for (const range of [
     pkg.engines.dsh,
     pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
@@ -238,30 +240,35 @@ test('the DSH compatibility claim is one open range below 0.3.1', () => {
   ]) {
     for (const version of [
       '0.1.7-alpha.2', '0.1.7-rc.2', '0.2.0-rc.1', '0.2.1-alpha.1', '0.2.2-rc.5',
-      '0.2.3-alpha.4', '0.3.0-alpha.1', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.99', '0.3.0',
+      '0.2.3-alpha.4', '0.3.0-alpha.1', '0.3.0-rc.4', '0.3.0-rc.5', '0.3.0',
+      '0.3.1', '0.3.5', '0.4.0-alpha.1', '0.4.0-alpha.99', '0.4.0-rc.1',
     ]) {
       assert.ok(satisfies(version, range, { includePrerelease: true }), `range ${range} must admit ${version}`);
     }
-    // The floor and the ceiling both have teeth.
-    for (const version of ['0.1.7-alpha.1', '0.1.6-alpha.2', '0.3.1', '0.4.0']) {
+    // The floor and the ceiling both have teeth: 0.4.0 itself and everything
+    // above it stay out of range, as does anything older than the floor.
+    for (const version of ['0.1.7-alpha.1', '0.1.6-alpha.2', '0.4.0', '0.4.1', '0.5.0']) {
       assert.equal(satisfies(version, range, { includePrerelease: true }), false, `range ${range} must refuse ${version}`);
     }
   }
   // Under node-semver's default rule — the one pnpm uses for peerDependencies —
-  // the whole 0.3.0 line is admitted by the tail's tuple, so a new RC or the
-  // final release needs no new plugin version.
+  // every stable release below 0.4.0 and every 0.3.0 prerelease is admitted by
+  // the tail's tuple, so a new 0.3.0 RC or any 0.3.x final needs no new plugin
+  // version. A 0.4.0 prerelease is admitted by DSH's includePrerelease precheck
+  // but not by this stricter rule; that is the same asymmetry 0.1.26 documented
+  // for 0.3.1-rc.* and it only affects pnpm's peer warning, never loading.
   for (const range of [
     pkg.peerDependencies['@deepseek-ai/dsh-client-ui-layout'],
     pkg.peerDependencies['@deepseek-ai/dsh-client-ui-conversation'],
   ]) {
-    for (const version of ['0.3.0-alpha.1', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.99', '0.3.0']) {
+    for (const version of ['0.3.0-alpha.1', '0.3.0-rc.4', '0.3.0-rc.5', '0.3.0-rc.99', '0.3.0', '0.3.1', '0.3.5']) {
       assert.ok(satisfies(version, range), `peer range ${range} must admit ${version} without a new tuple branch`);
     }
+    assert.equal(satisfies('0.4.0', range), false, `peer range ${range} must refuse 0.4.0`);
+    assert.equal(satisfies('0.4.0-alpha.1', range), false, 'the default rule does not admit a 0.4.0 prerelease; DSH precheck does');
   }
-  // 0.3.1-rc.1 is numerically below 0.3.1, so DSH's includePrerelease precheck
-  // admits it; the 0.3.1 release itself is the boundary and is refused.
-  assert.ok(satisfies('0.3.1-rc.1', pkg.engines.dsh, { includePrerelease: true }), 'prereleases of 0.3.1 are still below 0.3.1');
-  assert.equal(satisfies('0.3.1', pkg.engines.dsh, { includePrerelease: true }), false, '0.3.1 itself is out of range');
+  assert.ok(satisfies('0.4.0-alpha.1', pkg.engines.dsh, { includePrerelease: true }), 'the running 0.4.0-alpha.1 is admitted by the DSH precheck');
+  assert.equal(satisfies('0.4.0', pkg.engines.dsh, { includePrerelease: true }), false, '0.4.0 itself is the boundary and is out of range');
 });
 
 test('every standalone demo has one inline script that parses without dependencies', () => {
