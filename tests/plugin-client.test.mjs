@@ -100,7 +100,7 @@ function fakeContext(home) {
       layout: { selectPanel: () => {} },
       slots: {
         inject: (name, register) => { registrations.push({ name, dispose: register() }) },
-        register: (options) => { registrations.push(options); return () => {} },
+        register: (options, render) => { registrations.push({ ...options, render }); return () => {} },
       },
     },
   }
@@ -156,6 +156,7 @@ test('the browser half applies against every surface it targets', () => {
   // Field-by-field: the seats object is created inside the VM realm, so a
   // structural compare against a host object would fail on prototypes.
   assert.equal(exports.seats['conversation.session.header.utilities'], 'active')
+  assert.equal(exports.seats['sidebar.workspaces.session.menu.item'], 'active')
   assert.equal(exports.seats['shell.overlay'], 'active')
   const names = registrations.map((entry) => entry.name)
   assert.ok(names.includes('conversation.session.header.utilities'), 'the picker seat is registered')
@@ -200,6 +201,98 @@ function fakeHost(initial = {}) {
 
 /** Let the store's promise chain settle. */
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0))
+
+test('the sidebar picker outlives the menu and edits only the captured Session', async (t) => {
+  const active = { h: 120, s: 1, v: 1, a: 1 }
+  const other = { h: 200, s: 1, v: 1, a: 0.5 }
+  const host = fakeHost({ active, other })
+  const { exports } = loadClient(host)
+  const { ctx, registrations } = fakeContext()
+  ctx.layout.selectPanel = () => assert.fail('must not switch panels')
+  ctx.get = () => ({ openSession: () => assert.fail('must not open the Session') })
+  exports.apply(ctx)
+  const slot = (name) => registrations.find((entry) => entry.name === name && entry.render).render
+  const overlay = slot('shell.overlay')({})
+  t.after(() => overlay.props.store.dispose())
+  const picker = () => overlay.type(overlay.props).portal.children.children[1]
+  const header = slot('conversation.session.header.utilities')({ sessionId: 'active' })
+  let open = true
+  const row = slot('sidebar.workspaces.session.menu.item')({
+    sessionId: 'other', displayTitle: 'Other Session',
+    useMenuOpenState: () => [open, (next) => { open = next }],
+  })
+  assert.equal(row.type(row.props).props.disabled, true, 'wait for existing marks')
+  await settle()
+  const button = row.type(row.props)
+  assert.equal(button.props.role, 'menuitem')
+  assert.equal(button.props.disabled, false)
+  assert.equal(button.children[0].props.style.background, exports.cssOf(other))
+  const box = { left: 25, bottom: 310 }
+  button.props.onClick({ currentTarget: { getBoundingClientRect() { assert.ok(open); return box } } })
+  assert.equal(open, false)
+  assert.equal(picker().props.target.box, box)
+  assert.equal(picker().props.target.title, 'Other Session')
+  assert.deepEqual(picker().props.value, other)
+  const next = { h: 42, s: 1, v: 1, a: 0.8 }
+  picker().props.onChange(next)
+  await settle()
+  assert.deepEqual(host.marks, { active, other: next })
+  assert.deepEqual(picker().props.value, next, 'Host refresh preserves the target')
+  const panel = picker()
+  const dialog = panel.type(panel.props)
+  assert.match(dialog.props['aria-label'], /Other Session/)
+  const clear = dialog.children.find((child) => child?.props.className === 'dsh-sc-actions').children[0]
+  clear.props.onClick()
+  await settle()
+  assert.equal(picker(), null)
+  assert.deepEqual(host.marks, { active })
+  assert.equal(header.type(header.props).children[0].children[0].props.style.background, exports.cssOf(active))
+})
+
+test('keyboard navigation through an unmarked Session writes only edited fields', async (t) => {
+  const host = fakeHost()
+  const requests = t.mock.method(host, 'fetch')
+  const { exports } = loadClient(host)
+  const { ctx, registrations } = fakeContext()
+  exports.apply(ctx)
+  const overlay = registrations.find((entry) => entry.id === exports.OVERLAY_ID).render({})
+  const { store } = overlay.props
+  t.after(() => store.dispose())
+  await settle()
+  store.setMenuTarget({ sessionId: 'new', title: 'New Session' })
+  const panel = overlay.type(overlay.props).portal.children.children[1]
+  const dialog = panel.type(panel.props)
+  const fields = dialog.children.find((child) => child?.props.className === 'dsh-sc-fields')
+  for (const field of fields.children) {
+    const input = field.type(field.props).children[1].props
+    input.onFocus({ target: input })
+    input.onBlur({ target: input })
+  }
+  assert.deepEqual(host.marks, {})
+  const hex = fields.children[0]
+  const input = hex.type(hex.props).children[1].props
+  input.onFocus({ target: input })
+  const edited = { value: '#0000FF', blur: () => input.onBlur({ target: edited }) }
+  input.onChange({ target: edited })
+  input.onKeyDown({ key: 'Enter', currentTarget: edited })
+  assert.equal(requests.mock.calls.filter(({ arguments: [, init] }) => init.method === 'POST').length, 1)
+  assert.equal(exports.toHex(host.marks.new), '#0000FF')
+})
+
+test('a missing Session menu leaves the header and chips available', (t) => {
+  const { exports } = loadClient()
+  const { ctx, registrations } = fakeContext()
+  const inject = ctx.slots.inject
+  ctx.slots.inject = (name, register) => {
+    if (name === 'sidebar.workspaces.session.menu.item') throw new Error('slot not declared')
+    inject(name, register)
+  }
+  exports.apply(ctx)
+  t.after(() => registrations.find((entry) => entry.id === exports.OVERLAY_ID).render({}).props.store.dispose())
+  assert.equal(exports.seats['sidebar.workspaces.session.menu.item'], 'unavailable')
+  assert.equal(exports.seats['conversation.session.header.utilities'], 'active')
+  assert.equal(exports.seats['shell.overlay'], 'active')
+})
 
 test('a mark set on one device is visible on another', async () => {
   // One Host document, two stores: a desktop and a phone.
@@ -368,9 +461,9 @@ test('a DOM dump answers which build and channel state a device has', () => {
 test('a device can report which build it runs without a debugger', () => {
   // The old build stored marks in the browser, the one before this painted the
   // layer inside the shell overlay, the next followed DSH 0.1.7's animated
-  // rows, and this one declares the picker's macOS window region; telling them
+  // rows, then came the macOS window region and the Session menu. Telling them
   // apart by eye is what makes "hard-refresh that device" an actionable answer.
-  assert.match(source, /const BUILD = 'host-routes\+animated-rows\+drag-exclude'/)
+  assert.match(source, /const BUILD = 'host-routes\+animated-rows\+drag-exclude\+session-menu'/)
   assert.match(source, /build=\$\{BUILD\}/)
   assert.match(source, /· \$\{BUILD\}/)
 })

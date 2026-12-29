@@ -45,8 +45,8 @@ chose yourself is the cheapest way to make one row recognisable.**
   covered up.
 - **A system-style colour picker** — a large saturation/value field, hue and alpha
   sliders, hex and RGBA fields, seven theme swatches, your saved colours, and
-  screen eyedropper where the browser supports `EyeDropper`. It sits in the
-  Session header's utilities, not next to the title.
+  screen eyedropper where the browser supports `EyeDropper`. Open it from the
+  sidebar row menu or the Session header.
 - **Marked once, visible everywhere.** Marks live on the **Host**, not in the
   browser, so a colour chosen on your computer is also there on your phone —
   over a LAN address or a tunnel alike.
@@ -105,13 +105,16 @@ the Host process.
 
 ## Usage
 
-1. Open the Session you want to mark.
-2. Click the colour control in the Session header (🎨 when the Session has no
-   colour, the colour itself once it has one).
-3. Pick a colour, or paste a hex value. The bar appears on that Session's sidebar
+1. Right-click a Session in the sidebar or click **…** on its row, then choose
+   **Colour mark**. The picker shows the target Session's title and leaves
+   your current Session open.
+2. Pick a colour, or paste a hex value. The bar appears on that Session's sidebar
    row immediately.
-4. To clear it, open the picker again and click **Clear mark**, or choose the
-   transparent swatch among the theme colours.
+3. Click **Clear mark** to remove the mark. Press Escape or click outside
+   the picker to dismiss it.
+
+For an open Session, or on DSH versions without the row menu extension, use
+the colour control in the Session header (🎨 or the chosen colour).
 
 Opening the picker on a marked Session starts from its current colour. Colours are
 stored as HSVA, so alpha round-trips exactly.
@@ -268,9 +271,9 @@ document.querySelector('.dsh-sc-layer').dataset
 // { dshScBuild, dshScStatus, dshScWritable, dshScMarks, dshScError }
 ```
 
-If `dshScBuild` is not `host-routes+animated-rows+drag-exclude`, the device is running a
-**cached client**: refresh the page (the browser half reloads on a refresh, no DSH
-restart needed). If `dshScStatus` is not `ready`, the store cannot be read — see
+This branch reports `host-routes+animated-rows+drag-exclude+session-menu` in
+`dshScBuild`. Refresh the page if you still see an older build after updating
+the plugin. If `dshScStatus` is not `ready`, the store cannot be read — see
 the next item.
 
 **The header control shows ⚠.**
