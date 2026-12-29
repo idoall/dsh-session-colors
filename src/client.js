@@ -1,13 +1,15 @@
 /**
  * Browser half of `@idoall/dsh-session-colors`: per-Session colour marks.
  *
- * Two surfaces, both reached through public slots, so no shipped file is
+ * Three surfaces, all reached through public slots, so no shipped file is
  * touched and nothing is DOM-patched:
  *
  * - `conversation.session.header.utilities` carries the picker button and its
  *   system-style panel (saturation/value field, hue, alpha, hex, RGBA, theme
  *   swatches, saved colours).
- * - `shell.overlay` carries the chip layer: a frame-wide, fixed, click-through
+ * - `sidebar.workspaces.session.menu.item` opens the same picker for the
+ *   captured row, even when another Session is open.
+ * - `shell.overlay` carries that picker alongside the chip layer: a fixed, click-through
  *   surface on which one small colour chip is painted per marked Session row.
  *   The surface is registered there but rendered through a portal on
  *   `document.body`, because DSH confines the overlay to a stacking context of
@@ -51,10 +53,11 @@ window.__ModuleLoader__.load({
      * the chip layer paints just above the sidebar as of `drawer-aware`, as of
      * `animated-rows` it follows the Web-Animations row gliding DSH 0.1.7
      * introduced, and as of `drag-exclude` the picker declares its own macOS
-     * Desktop window region (DSH 0.2.2-rc.1). A device that still shows an older
+     * Desktop window region (DSH 0.2.2-rc.1). `session-menu` adds the row
+     * menu shortcut. A device that still shows an older
      * marker is running a cached client and must be hard-refreshed.
      */
-    const BUILD = 'host-routes+animated-rows+drag-exclude'
+    const BUILD = 'host-routes+animated-rows+drag-exclude+session-menu'
 
     /**
      * This plugin's own Host route. Kept in sync with the Host half's
@@ -89,6 +92,8 @@ window.__ModuleLoader__.load({
 
     const zh = {
       mark: '颜色标记',
+      loading: '正在读取颜色标记…',
+      unsaved: '未能保存颜色标记，请重试。',
       clear: '清除标记',
       theme: '主题颜色',
       mine: '我的颜色',
@@ -110,6 +115,8 @@ window.__ModuleLoader__.load({
     }
     const en = {
       mark: 'Colour mark',
+      loading: 'Loading colour mark…',
+      unsaved: 'Could not save the colour mark. Please try again.',
       clear: 'Clear mark',
       theme: 'Theme colours',
       mine: 'My colours',
@@ -226,6 +233,9 @@ window.__ModuleLoader__.load({
      */
     function createStore() {
       let snapshot = { colors: {}, ready: false, status: 'loading', writable: true, error: '' }
+      // The menu unmounts on selection. Keep its target local to this page,
+      // separate from the marks snapshot replaced by every Host response.
+      let menuTarget = null
       const listeners = new Set()
 
       const publish = () => {
@@ -346,6 +356,8 @@ window.__ModuleLoader__.load({
           return () => { listeners.delete(listener) }
         },
         getSnapshot: () => snapshot,
+        getMenuTarget: () => menuTarget,
+        setMenuTarget: (target) => { menuTarget = target; publish() },
         set: (sessionId, color) => { write(sessionId, color) },
         clear: (sessionId) => { write(sessionId, undefined) },
         refresh: load,
@@ -380,6 +392,11 @@ window.__ModuleLoader__.load({
 .dsh-sc-action:hover{border-color:rgba(128,128,128,.85);background:rgba(128,128,128,.22)}
 .dsh-sc-action:focus-visible{outline:2px solid #76a9ff;outline-offset:2px}
 .dsh-sc-dot{width:13px;height:13px;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.6)}
+.dsh-sc-menu{display:flex;align-items:center;gap:6px;width:100%;min-height:var(--dsh-menu-row-height,34px);padding:4px 8px;border:0;border-radius:var(--dsw-radius-md,6px);background:transparent;color:var(--dsw-alias-label-primary,inherit);font:inherit;font-size:13px;line-height:20px;cursor:pointer}
+.dsh-sc-menu:disabled{opacity:.6;cursor:default}
+.dsh-sc-menu:hover:not(:disabled),.dsh-sc-menu:focus-visible{background:var(--dsw-alias-interactive-bg-hover,color-mix(in srgb,currentColor 8%,transparent))}
+.dsh-sc-menu>span{flex:none;width:14px;text-align:center}
+.dsh-sc-target{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:400}
 .dsh-sc-panel{position:fixed;z-index:2147483001;box-sizing:border-box;width:min(268px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:12px;border:1px solid #d8d8dc;border-radius:14px;background:#f6f6f8;color:#1d1d1f;box-shadow:0 18px 48px rgba(0,0,0,.34),0 0 0 1px rgba(0,0,0,.05);font:400 13px Inter,ui-sans-serif,system-ui,-apple-system,"PingFang SC",sans-serif}
 .dsh-sc-panel *{box-sizing:border-box}
 .dsh-sc-title{margin:0 0 10px;color:#1d1d1f;font-size:13px;font-weight:600}
@@ -572,6 +589,7 @@ window.__ModuleLoader__.load({
     function ChipsLayer(props) {
       const { store, t } = props
       const snapshot = React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
+      const target = React.useSyncExternalStore(store.subscribe, store.getMenuTarget, store.getMenuTarget)
       const [layer, setLayer] = React.useState({ items: [], clip: 'none', zIndex: 1 })
 
       React.useEffect(() => {
@@ -702,7 +720,7 @@ window.__ModuleLoader__.load({
         }
       }, [snapshot])
 
-      const node = React.createElement(
+      const chips = React.createElement(
         'div',
         {
           className: 'dsh-sc-layer',
@@ -725,6 +743,12 @@ window.__ModuleLoader__.load({
           style: { left: `${chip.left}px`, top: `${chip.top}px`, background: chip.background },
         })),
       )
+
+      // Keep the dialog outside the clipped, aria-hidden, click-through layer.
+      const picker = target && renderPicker(store, t, target.sessionId, snapshot, {
+        target, onClose: () => store.setMenuTarget(null),
+      })
+      const node = React.createElement(React.Fragment, null, chips, picker)
 
       // DSH confines `shell.overlay` to a stacking context of its own (`z-index:
       // 20` on the overlay layer), and nothing inside a stacking context can be
@@ -772,14 +796,10 @@ window.__ModuleLoader__.load({
     function Field(props) {
       const { label, value, parse } = props
       const [text, setText] = React.useState(value)
-      const editing = React.useRef(false)
+      const initialText = React.useRef(null)
       React.useEffect(() => {
-        if (!editing.current) setText(value)
+        if (initialText.current === null) setText(value)
       }, [value])
-      const commit = (raw) => {
-        const next = parse(raw)
-        setText(next === undefined ? value : next)
-      }
       return React.createElement(
         'label',
         { className: 'dsh-sc-field' },
@@ -787,14 +807,17 @@ window.__ModuleLoader__.load({
         React.createElement('input', {
           value: text,
           spellCheck: false,
-          onFocus: () => { editing.current = true },
+          onFocus: (event) => { initialText.current = event.target.value },
           onChange: (event) => setText(event.target.value),
-          onBlur: (event) => { editing.current = false; commit(event.target.value) },
+          onBlur: (event) => {
+            // Tabbing through the default colour must never create a mark.
+            const raw = event.target.value
+            const changed = raw !== initialText.current
+            initialText.current = null
+            setText(changed ? parse(raw) ?? value : value)
+          },
           onKeyDown: (event) => {
-            if (event.key !== 'Enter') return
-            editing.current = false
-            commit(event.currentTarget.value)
-            event.currentTarget.blur()
+            if (event.key === 'Enter') event.currentTarget.blur()
           },
         }),
       )
@@ -802,7 +825,7 @@ window.__ModuleLoader__.load({
 
     /** The system-style picker panel, positioned against its trigger. */
     function ColorPanel(props) {
-      const { t, value, onChange, onClose, anchor } = props
+      const { t, value, onChange, onClose, anchor, target } = props
       const [draft, setDraft] = React.useState(value)
       const [mine, setMine] = React.useState([])
       const panelRef = React.useRef(null)
@@ -825,11 +848,11 @@ window.__ModuleLoader__.load({
         const height = rect === null || rect.height === 0 ? 500 : rect.height
         const viewportWidth = window.innerWidth
         const viewportHeight = window.innerHeight
-        let anchorBox
+        let anchorBox = target?.box
         try {
-          anchorBox = anchor === null || anchor === undefined ? undefined : anchor.getBoundingClientRect()
+          anchorBox ??= anchor?.getBoundingClientRect()
         } catch {
-          anchorBox = undefined
+          // A detached header trigger still leaves the viewport fallback.
         }
         const left = anchorBox === undefined
           ? margin
@@ -838,7 +861,24 @@ window.__ModuleLoader__.load({
           ? margin
           : clamp(anchorBox.bottom + 6, margin, Math.max(margin, viewportHeight - height - margin))
         setPosition({ left, top })
-      }, [anchor])
+      }, [anchor, target])
+
+      // Let the menu return focus to its trigger before focusing the visible dialog.
+      React.useEffect(() => {
+        if (!target || !position) return
+        const panel = panelRef.current
+        let previous
+        const frame = requestFrame(() => {
+          previous = document.activeElement
+          panel.focus({ preventScroll: true })
+        })
+        return () => {
+          cancelFrame(frame)
+          if (document.activeElement === document.body || panel.contains(document.activeElement)) {
+            previous?.focus({ preventScroll: true })
+          }
+        }
+      }, [target, position])
 
       React.useEffect(() => {
         const onKey = (event) => { if (event.key === 'Escape') onClose() }
@@ -896,7 +936,8 @@ window.__ModuleLoader__.load({
           className: 'dsh-sc-panel',
           ref: panelRef,
           role: 'dialog',
-          'aria-label': t('panelTitle'),
+          tabIndex: -1,
+          'aria-label': target ? `${t('panelTitle')} · ${target.title}` : t('panelTitle'),
           // DSH 0.2.2-rc.1 narrowed macOS Desktop's automatic no-drag exclusion
           // from "any matching control or ARIA role" to interactive elements
           // inside a `data-window-drag` row. This panel is a fixed overlay
@@ -913,7 +954,9 @@ window.__ModuleLoader__.load({
             ? { left: '0px', top: '0px', visibility: 'hidden' }
             : { left: `${position.left}px`, top: `${position.top}px` },
         },
-        React.createElement('h4', { className: 'dsh-sc-title' }, t('mark')),
+        React.createElement('h4', { className: 'dsh-sc-title' }, t('mark'),
+          target && React.createElement('span', { className: 'dsh-sc-target', title: target.title }, target.title)),
+        props.warning && React.createElement('p', { role: 'status' }, props.warning),
         React.createElement(
           'div',
           { className: 'dsh-sc-sv', ref: svRef, role: 'presentation', 'aria-label': t('saturation'), style: { background: hueColor } },
@@ -1033,7 +1076,47 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Header action: a swatch-plus-label button that opens the picker. */
+    function renderPicker(store, t, sessionId, snapshot, props) {
+      const { status, colors } = snapshot
+      return React.createElement(ColorPanel, {
+        ...props,
+        key: sessionId,
+        t,
+        warning: status === 'write-failed' ? t('unsaved') : status === 'unreachable' ? t('offline') : undefined,
+        value: colors[sessionId] ?? { h: 358, s: 0.68, v: 0.9, a: 1 },
+        onChange: (next) => {
+          if (next === undefined) store.clear(sessionId)
+          else store.set(sessionId, next)
+        },
+      })
+    }
+
+    function markIcon(color, offline) {
+      return offline
+        ? React.createElement('span', { 'aria-hidden': 'true' }, '⚠')
+        : color === undefined
+        ? React.createElement('span', { 'aria-hidden': 'true' }, '🎨')
+        : React.createElement('span', { className: 'dsh-sc-dot', 'aria-hidden': 'true', style: { background: cssOf(color) } })
+    }
+
+    function SessionMenuItem({ store, t, sessionId, displayTitle, useMenuOpenState }) {
+      const [, setMenuOpen] = useMenuOpenState()
+      const snapshot = React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
+      if (!sessionId) return null
+      const loading = snapshot.status === 'loading'
+      return React.createElement('button', {
+        type: 'button', role: 'menuitem', className: 'dsh-sc-menu', 'aria-haspopup': 'dialog',
+        disabled: !snapshot.ready,
+        title: snapshot.status === 'unreachable' ? t('offline') : undefined,
+        onClick: (event) => {
+          const box = event.currentTarget.getBoundingClientRect()
+          setMenuOpen(false)
+          store.setMenuTarget({ sessionId, title: displayTitle || sessionId, box })
+        },
+      }, !loading && markIcon(snapshot.colors[sessionId], !snapshot.ready), t(loading ? 'loading' : 'mark'))
+    }
+
+    /** Header action: a swatch button that opens the picker. */
     function HeaderAction(props) {
       const { store, t, args } = props
       const snapshot = React.useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
@@ -1048,7 +1131,6 @@ window.__ModuleLoader__.load({
       if (sessionId === undefined) return null
 
       const color = snapshot.colors[sessionId]
-      const start = color === undefined ? { h: 358, s: 0.68, v: 0.9, a: 1 } : color
       // Marks come from the Host route. When it is not answering, say so on the
       // control instead of looking like a Session that simply has no colour.
       const offline = snapshot.ready !== true
@@ -1072,21 +1154,11 @@ window.__ModuleLoader__.load({
             title: `${offline ? t('offline') : (color === undefined ? t('hint') : `${t('mark')}：${toHex(color)}`)} · ${BUILD}`,
             onClick: () => setOpen((current) => !current),
           },
-          offline
-            ? React.createElement('span', { 'aria-hidden': 'true' }, '⚠')
-            : color === undefined
-            ? React.createElement('span', { 'aria-hidden': 'true' }, '🎨')
-            : React.createElement('span', { className: 'dsh-sc-dot', 'aria-hidden': 'true', style: { background: cssOf(color) } }),
+          markIcon(color, offline),
         ),
         open
-          ? React.createElement(ColorPanel, {
-            t,
+          ? renderPicker(store, t, sessionId, snapshot, {
             anchor: buttonRef.current,
-            value: start,
-            onChange: (next) => {
-              if (next === undefined) store.clear(sessionId)
-              else store.set(sessionId, next)
-            },
             onClose: () => setOpen(false),
           })
           : null,
@@ -1094,11 +1166,11 @@ window.__ModuleLoader__.load({
     }
     //#endregion
 
-    /** Required services; both target slots are reached through `slots.inject`. */
+    /** Required services; all slots are reached through `slots.inject`. */
     exports.inject = ['slots', 'locale', 'layout']
 
     /**
-     * Register the two surfaces once their slot declarations exist. Each
+     * Register the surfaces once their slot declarations exist. Each
      * registration is isolated: a surface the running build does not declare
      * stays absent instead of failing the whole plugin.
      * @param ctx - client root context.
@@ -1151,6 +1223,12 @@ window.__ModuleLoader__.load({
         { name: 'shell.overlay', id: OVERLAY_ID, order: 100, label: () => t('layer'), locale: NS },
         (props) => React.createElement(ChipsLayer, { ...props, store, t }),
       ))
+      if (seats['shell.overlay'] === 'active') {
+        seat('sidebar.workspaces.session.menu.item', () => ctx.slots.register(
+          { name: 'sidebar.workspaces.session.menu.item', id: ACTION_ID, order: 40, locale: NS },
+          (props) => React.createElement(SessionMenuItem, { ...props, store, t }),
+        ))
+      }
       exports.seats = seats
     }
 
